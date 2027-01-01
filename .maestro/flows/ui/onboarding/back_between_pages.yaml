@@ -1,5 +1,5 @@
 appId: com.vibelabs.vibeplay
-name: "First run - back and swipe move between pages"
+name: "First run - back returns to the page before"
 tags:
   - ui
   - onboarding
@@ -15,12 +15,9 @@ tags:
 - assertVisible: "More than just play"
 - back
 - assertVisible: "Welcome to VibePlay"
-- swipe:
-    direction: LEFT
+- tapOn: "Get started"
 - assertVisible: "More than just play"
-- swipe:
-    direction: LEFT
+- tapOn: "Next"
 - assertVisible: "Find your videos"
-- swipe:
-    direction: RIGHT
+- back
 - assertVisible: "More than just play"

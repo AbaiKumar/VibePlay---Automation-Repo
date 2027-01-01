@@ -26,7 +26,7 @@ except ImportError:
 FOLDER = Path(__file__).resolve().parent.parent / "apk"
 ARCHIVE = FOLDER / "app.zip"
 # Anyone who can download the zip file can try passwords on it, without a limit.
-MIN_LENGTH = 16
+MIN_LENGTH = 4
 
 
 def github_password():

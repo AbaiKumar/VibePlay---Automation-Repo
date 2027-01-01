@@ -30,15 +30,24 @@ It **clears VibePlay's data** on the device and empties its own `QA_*` media fol
 In **Actions > E2E tests > Run workflow**, choose:
 
 - **Password of the APK:** the one it was protected with, see below
-- **Tags:** which flows to run
-- **Android version:** one from Android 11 (API 30) to Android 17 (API 37), or all of them
-- **Device:** Mobile, Tablet, or both. The phone is a Nexus 4 on Android 11 and a Pixel 6 on the others; the tablet is a 10-inch Nexus 10
+- **Tests to run:** UI, Functional or Regression. Pull requests run the flows tagged `basic`
+- **Android versions:** tick one or more, from Android 11 (API 30) to Android 17 (API 37)
+- **Device:** Mobile, Tablet, or both
+- **Screen size:** one of these, or all of them. Pull requests use the small phone
 
-"All versions" starts 8 times as many jobs, and "Mobile and tablet" twice as many. Begin with `basic`.
+| Size | Mobile | Tablet |
+| --- | --- | --- |
+| Small | 720x1280 (360 dp wide) | 1200x1920 (600 dp, about 7 inches) |
+| Medium | 1080x2400 (411 dp) | 1600x2560 (800 dp, about 10 inches) |
+| Large | 1440x3120 (480 dp) | 1848x2960 (1056 dp, about 14 inches) |
+
+Each ticked Android version starts its own jobs. "All sizes" starts 3 times as many and "Mobile and tablet" twice as many. Begin with one of each.
 
 The last job makes one HTML report from all the others. Download the artifact `e2e-html-report` from the run's page, unzip it and open `index.html`. It lists every case with its result, error, steps, duration, tags, device and screenshots, and can be filtered. Every case has a screenshot of its last screen, and a failed one also of the step that failed. A short summary is on the run's page itself.
 
-To add an Android version, change both `scripts/matrix.py` and the list in `.github/workflows/e2e.yml`.
+When the connection to the emulator breaks, the script waits for it and runs the lost cases again. A case that still could not run is shown as "Not run", not as failed. To find the cause, download the artifact `maestro-...` of that job: `diagnostics/health.log` has the emulator's uptime and free memory every 15 seconds, and `diagnostics/device.log` Android's warnings. An uptime that starts again means that Android restarted.
+
+To add an Android version or a screen size, change both `scripts/matrix.py` and the list in `.github/workflows/e2e.yml`.
 
 The same report for a local run, with the screenshots Maestro took:
 
@@ -95,7 +104,7 @@ Tags: `basic` (the main features, in portrait and landscape on GitHub), `formats
 
 | Feature | Checks |
 | --- | --- |
-| Onboarding | All pages, back and swipe, Skip, interrupted, allowed, denied, Not now, usage choice |
+| Onboarding | All pages, back, Skip, interrupted, allowed, denied, Not now, usage choice |
 | Home | Navigation, sort order, grid and list, continue watching, background, access removed later |
 | Search | Partial and lower-case text, filters, no match, symbols, other scripts, recent searches and their limit of six, audio |
 | Browse | Video and audio folders, opening a folder, no trace in search history |

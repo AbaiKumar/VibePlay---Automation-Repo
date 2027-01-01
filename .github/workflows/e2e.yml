@@ -7,14 +7,13 @@ run-name: ${{ inputs.run_name || github.event.pull_request.title || format('E2E 
 #
 # Sized for the GitHub Free plan: 20 jobs at once, and for a private repository
 # about 2,000 Linux minutes a month. Public repositories have no minute limit.
-# A pull request is tested on a phone with Android 11, the oldest supported version. When starting a run
-# by hand, choose the Android version and the device. These are the jobs for each version and device:
-#   Pull request, "basic" or "formats": 2 test jobs, portrait and landscape.
-#   "functional" or "regression":       2 test jobs.
-#   Another tag, such as "ui":          1 job. Those flows turn the screen themselves if they need to.
-#   Tag "all":                          separate jobs for ui and functional, which hold every flow (9 if
-#                                       public, 4 if private), plus 1 that runs "basic" in landscape.
-# "All versions" multiplies them by 8, and "Mobile and tablet" by 2. At the end, one job puts the results
+# A pull request is tested on a small phone with Android 11, the oldest supported version. When starting a run
+# by hand, tick the Android versions and choose the device and screen size. These are the jobs for each combination:
+#   Pull request: 2 test jobs, which run the flows tagged "basic" in portrait and landscape.
+#   UI:           1 test job, about 30 flows. They turn the screen themselves if they need to.
+#   Functional:   4 test jobs, about 150 flows together.
+#   Regression:   2 test jobs, about 55 flows together, from both UI and Functional.
+# Each Android version adds as many again, "All sizes" multiplies them by 3 and "Mobile and tablet" by 2. At the end, one job puts the results
 # of all the others in an HTML report: the artifact "e2e-html-report".
 on:
   pull_request:
@@ -31,23 +30,47 @@ on:
         required: false
         type: string
       tags:
-        description: "ui, functional, regression, positive, negative, another tag (basic, smoke, player...) or all"
-        default: basic
-      # The same texts are read by scripts/matrix.py.
-      android:
-        description: "Android version"
+        description: "Tests to run"
         type: choice
-        default: "Android 11 (API 30)"
+        default: Regression
         options:
-          - "Android 11 (API 30)"
-          - "Android 12 (API 31)"
-          - "Android 12L (API 32)"
-          - "Android 13 (API 33)"
-          - "Android 14 (API 34)"
-          - "Android 15 (API 35)"
-          - "Android 16 (API 36)"
-          - "Android 17 (API 37)"
-          - "All versions"
+          - UI
+          - Functional
+          - Regression
+      # Checkboxes, as GitHub has no list to choose several from. Tick at least one.
+      api_30:
+        description: "Android 11 (API 30)"
+        type: boolean
+        default: true
+      api_31:
+        description: "Android 12 (API 31)"
+        type: boolean
+        default: false
+      api_32:
+        description: "Android 12L (API 32)"
+        type: boolean
+        default: false
+      api_33:
+        description: "Android 13 (API 33)"
+        type: boolean
+        default: false
+      api_34:
+        description: "Android 14 (API 34)"
+        type: boolean
+        default: false
+      api_35:
+        description: "Android 15 (API 35)"
+        type: boolean
+        default: false
+      api_36:
+        description: "Android 16 (API 36)"
+        type: boolean
+        default: false
+      api_37:
+        description: "Android 17 (API 37)"
+        type: boolean
+        default: false
+      # The texts of these two are read by scripts/matrix.py.
       device:
         description: "Device"
         type: choice
@@ -56,6 +79,15 @@ on:
           - Mobile
           - Tablet
           - "Mobile and tablet"
+      size:
+        description: "Screen size"
+        type: choice
+        default: "Medium - mobile 1080x2400, tablet 1600x2560"
+        options:
+          - "Small - mobile 720x1280, tablet 1200x1920"
+          - "Medium - mobile 1080x2400, tablet 1600x2560"
+          - "Large - mobile 1440x3120, tablet 1848x2960"
+          - "All sizes"
 
 permissions:
   contents: read
@@ -93,9 +125,18 @@ jobs:
         id: jobs
         env:
           TAGS: ${{ inputs.tags }}
-          ANDROID: ${{ inputs.android }}
+          # The API levels that are ticked, such as "30 34".
+          ANDROID: >-
+            ${{ inputs.api_30 && '30' || '' }}
+            ${{ inputs.api_31 && '31' || '' }}
+            ${{ inputs.api_32 && '32' || '' }}
+            ${{ inputs.api_33 && '33' || '' }}
+            ${{ inputs.api_34 && '34' || '' }}
+            ${{ inputs.api_35 && '35' || '' }}
+            ${{ inputs.api_36 && '36' || '' }}
+            ${{ inputs.api_37 && '37' || '' }}
           DEVICE: ${{ inputs.device }}
-          PRIVATE: ${{ github.event.repository.private }}
+          SIZE: ${{ inputs.size }}
         run: |
           jobs=$(python3 scripts/matrix.py)
           echo "jobs=$jobs" >> "$GITHUB_OUTPUT"
@@ -117,10 +158,10 @@ jobs:
   # Every job gets a new, empty machine, so the steps that prepare it stay here.
   maestro:
     needs: setup
-    name: ${{ matrix.job.tags }} - Android ${{ matrix.job.android }} (API ${{ matrix.job.api }}) ${{ matrix.job.device }} ${{ matrix.job.orientation }} ${{ matrix.job.shard }}
+    name: ${{ matrix.job.tags }} - Android ${{ matrix.job.android }} (API ${{ matrix.job.api }}) ${{ matrix.job.device }} ${{ matrix.job.size }} ${{ matrix.job.screen }} ${{ matrix.job.orientation }} ${{ matrix.job.shard }}
     runs-on: ubuntu-latest
     # A stuck emulator must not use up the free minutes.
-    timeout-minutes: ${{ inputs.tags == 'all' && 90 || 45 }}
+    timeout-minutes: 45
     strategy:
       # One version failing must not stop the others.
       fail-fast: false
@@ -168,12 +209,17 @@ jobs:
           ORIENTATION: ${{ matrix.job.orientation }}
           SHARD: ${{ matrix.job.shard }}
           DEVICE_TYPE: ${{ matrix.job.device }}
+          # For scripts/prepare-avd.sh.
+          SCREEN: ${{ matrix.job.screen }}
+          DENSITY: ${{ matrix.job.density }}
         with:
           api-level: ${{ matrix.job.image }}
           # Without Google Play: the tests need no account or store.
           target: google_apis
           arch: x86_64
           profile: ${{ matrix.job.profile }}
+          # As many as the machine has. Without a graphics card, drawing and video also run on them.
+          cores: 4
           ram-size: 4096M
           disk-size: 6000M
           pre-emulator-launch-script: bash scripts/prepare-avd.sh

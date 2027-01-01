@@ -118,8 +118,7 @@ total=$(cd .maestro && awk -v want="$TAGS" -v skip="$EXCLUDE" '
   header && /^---/ { header = 0; if (!has(skip) && (want == "all" || has(want))) count++ }
   END { print count + 0 }' "${flows[@]}")
 
-args=(test --config "$CONFIG" --format junit --output build/e2e/report.xml
-  --test-output-dir build/e2e --exclude-tags "$EXCLUDE"
+args=(--test-output-dir build/e2e --exclude-tags "$EXCLUDE"
   -e "ORIENTATION=$ORIENTATION" -e "ANDROID_SDK=$SDK" -e "EXTERNAL_VIDEO_URI=$VIDEO_URI" -e "EXTERNAL_AUDIO_URI=$AUDIO_URI")
 if [[ "$TAGS" != all ]]; then args+=(--include-tags "$TAGS"); fi
 
@@ -139,6 +138,86 @@ progress() {
   done
   log "Finished $finished of $total flows in $(clock $((SECONDS - start))), $failed failed"
 }
+
+# Android's warnings, and every 15 seconds its uptime and the free memory on both sides. When the
+# connection breaks, an uptime that starts again means that Android restarted.
+watch_device() {
+  while true; do
+    echo "== $(date -u +%T) connected"
+    adb wait-for-device logcat -b main,system,crash -v threadtime '*:W' || true
+    echo "== $(date -u +%T) connection lost"
+    sleep 1
+  done
+}
+watch_health() {
+  while true; do
+    echo "== $(date -u +%T) uptime: $(timeout 10 adb shell cat /proc/uptime 2>&1 | head -n 1 | tr -d '\r')"
+    echo "   device: $(timeout 10 adb shell grep MemAvailable /proc/meminfo 2>&1 | head -n 1 | tr -d '\r')"
+    echo "   host: $(grep MemAvailable /proc/meminfo), load $(cut -d ' ' -f 1-3 /proc/loadavg), emulator running: $(pgrep -c qemu-system || true)"
+    sleep 15
+  done
+}
+mkdir -p build/e2e/diagnostics
+watch_device > build/e2e/diagnostics/device.log 2>&1 < /dev/null &
+watchers=($!)
+watch_health > build/e2e/diagnostics/health.log 2>&1 < /dev/null &
+watchers+=($!)
+trap 'kill "${watchers[@]}" 2>/dev/null || true' EXIT
+
+device_ready() {
+  local _
+  for _ in $(seq "$1"); do
+    if [[ "$(timeout 10 adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" == 1 ]] &&
+      timeout 10 adb shell ls -d /sdcard/Movies >/dev/null 2>&1; then return 0; fi
+    sleep 3
+  done
+  return 1
+}
+recover() {
+  log "The connection to the device was lost. Waiting for it to come back"
+  if ! device_ready 30; then
+    log "Still gone. Starting adb again"
+    adb kill-server || true
+    adb start-server || true
+    device_ready 30 || return 1
+  fi
+  log "The device is back, up for $(timeout 10 adb shell cat /proc/uptime | cut -d ' ' -f 1 || true) seconds"
+}
+
+# run_flows CONFIG REPORT. pipefail keeps Maestro's exit code.
+run_flows() {
+  maestro test --config "$1" --format junit --output "$2" "${args[@]}" "$SUITE" 2>&1 |
+    sed -u 's/\x1b\[[0-9;]*m//g' | progress
+}
+
 log "Running $total flows (API $SDK, tags: $TAGS, $ORIENTATION, part $SHARD)"
-# pipefail keeps Maestro's exit code.
-maestro "${args[@]}" "$SUITE" 2>&1 | sed -u 's/\x1b\[[0-9;]*m//g' | progress
+code=0
+run_flows "$CONFIG" build/e2e/report.xml || code=$?
+
+# Flows that failed only because the device was gone are run again. Android 11's adbd restarts about 12
+# minutes after the emulator starts, and Maestro does not connect again by itself:
+# https://github.com/mobile-dev-inc/Maestro/issues/3720. A long job may meet this more than once.
+for round in {2..8}; do
+  if (( code == 0 )) || [[ ! -s build/e2e/report.xml ]]; then break; fi
+  mapfile -t lost < <(python3 scripts/junit.py lost build/e2e)
+  if (( ${#lost[@]} == 0 )); then break; fi
+  if ! recover; then
+    log "The device did not come back. ${#lost[@]} flows did not run"
+    break
+  fi
+  # The first is the one that was running. It may be the cause, so it waits until the others are done.
+  if (( ${#lost[@]} > 1 )); then lost=("${lost[@]:1}"); fi
+  { echo "flows:"; printf '  - "%s"\n' "${lost[@]}"; } > build/retry.yaml
+  total=${#lost[@]}
+  log "Round $round: running $total lost flows again"
+  # Another round may still be needed for the flow that waits, also when this one passes.
+  run_flows build/retry.yaml "build/e2e/report-$round.xml" || true
+done
+
+if [[ ! -s build/e2e/report.xml ]]; then
+  log "Maestro left no report"
+  exit $(( code ? code : 1 ))
+fi
+failed=$(python3 scripts/junit.py failed build/e2e)
+log "Result: $failed cases failed or did not run"
+if (( failed > 0 )); then exit 1; fi

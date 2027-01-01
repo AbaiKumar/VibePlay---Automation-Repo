@@ -1,9 +1,8 @@
 #!/usr/bin/env bash
-# Runs on GitHub after the emulator is created and before it starts.
-# 10-inch tablets are landscape by nature, and Maestro's PORTRAIT means "the natural way". Without this,
-# portrait and landscape would be swapped on a tablet. The last value in config.ini counts.
+# Runs on GitHub after the emulator is created and before it starts. Gives it the screen that was chosen:
+# SCREEN=1600x2560 (width x height, upright) and DENSITY=320. The last value in config.ini counts.
+# The width is always the short side, also on tablets, which are landscape by nature: Maestro's PORTRAIT
+# means "the natural way", so portrait and landscape would otherwise be swapped there.
 set -euo pipefail
-if [[ "${DEVICE_TYPE:-Mobile}" == Tablet ]]; then
-  printf 'hw.lcd.width=1600\nhw.lcd.height=2560\nhw.initialOrientation=portrait\n' \
-    >> "${ANDROID_AVD_HOME:-$HOME/.android/avd}/test.avd/config.ini"
-fi
+printf 'hw.lcd.width=%s\nhw.lcd.height=%s\nhw.lcd.density=%s\nhw.initialOrientation=portrait\n' \
+  "${SCREEN%x*}" "${SCREEN#*x}" "$DENSITY" >> "${ANDROID_AVD_HOME:-$HOME/.android/avd}/test.avd/config.ini"

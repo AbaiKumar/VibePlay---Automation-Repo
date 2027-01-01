@@ -14,12 +14,13 @@ import json
 import os
 import re
 import shutil
-import xml.etree.ElementTree as ET
 from pathlib import Path
+
+import junit
 
 esc = lambda value: html.escape(str(value), quote=True)
 
-STATUS = {"passed": "Passed", "failed": "Failed", "stopped": "Not finished"}
+STATUS = {"passed": "Passed", "failed": "Failed", "stopped": "Not finished", "lost": "Not run"}
 # Steps that only prepare Maestro itself.
 HIDDEN = {"defineVariablesCommand", "applyConfigurationCommand"}
 
@@ -149,26 +150,22 @@ def pictures(flow, status):
 
 
 def read_job(folder):
-    """The cases of one job, from Maestro's JUnit file and its folder for each flow."""
+    """The cases of one job, from Maestro's JUnit files and its folder for each flow."""
     flows = {}
     for path in sorted(folder.rglob("commands.json")):
         flow = read_flow(path.parent)
         flows[flow["config"].get("name") or path.parent.name] = flow
     cases = []
-    report = folder / "report.xml"
-    tests = ET.parse(report).getroot().iter("testcase") if report.is_file() and report.stat().st_size else []
-    for test in tests:
-        name = test.get("name")
+    for name, test in junit.read(folder).items():
         flow = flows.pop(name, {"config": {}, "steps": [], "failure": [], "shots": []})
-        failure = test.find("failure")
-        if failure is None:
-            failure = test.find("error")
+        status, error = junit.outcome(test)
+        if status == "lost":
+            error = f"The connection to the device was lost, so this case says nothing about the app.\n{error}"
         tags = [t.strip() for p in test.iter("property") if p.get("name") == "tags" for t in p.get("value", "").split(",")]
-        status = "passed" if failure is None and test.get("status", "SUCCESS") in ("SUCCESS", "WARNING") else "failed"
         cases.append({
-            "name": name, "file": (test.get("file") or "").replace("\\", "/"),
+            "name": name, "file": junit.flow_file(test),
             "status": status,
-            "error": (failure.text or failure.get("message") or "Failed").strip() if failure is not None else "",
+            "error": error,
             "seconds": float(test.get("time") or 0), "started": test.get("timestamp", ""),
             "tags": tags or flow["config"].get("tags") or [], "steps": flow["steps"], "shots": pictures(flow, status),
         })
@@ -189,12 +186,13 @@ def read_job(folder):
 
 def environment(info):
     """What a case ran on. Jobs that only run another share of the flows belong together."""
-    return (int(info["api"]), info["device"], info["orientation"])
+    width = info["screen"].split("x")[0]
+    return (int(info["api"]), info["device"], int(width) if width.isdigit() else 0, info["size"], info["screen"], info["orientation"])
 
 
 def environment_name(key, versions):
-    api, device, orientation = key
-    return f"Android {versions[api]} (API {api}), {device.lower()}, {orientation}"
+    api, device, _, size, screen, orientation = key
+    return f"Android {versions[api]} (API {api}), {f'{size} {device}'.strip().lower()} {screen}, {orientation}"
 
 
 # ---------- Writing the page ----------
@@ -210,9 +208,9 @@ a{color:var(--link)}.soft{color:var(--soft)}
 .totals{display:flex;flex-wrap:wrap;gap:12px;margin:22px 0}
 .totals div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 18px;min-width:118px}
 .totals b{display:block;font-size:25px;line-height:1.25}
-.passed{color:var(--ok)}.failed{color:var(--bad)}.stopped{color:var(--warn)}
+.passed{color:var(--ok)}.failed{color:var(--bad)}.stopped,.lost{color:var(--warn)}
 .tag{display:inline-block;border-radius:5px;padding:1px 8px;font-size:13px;font-weight:600;white-space:nowrap}
-.tag.passed{background:var(--okbg)}.tag.failed{background:var(--badbg)}.tag.stopped{background:var(--warnbg)}
+.tag.passed{background:var(--okbg)}.tag.failed{background:var(--badbg)}.tag.stopped,.tag.lost{background:var(--warnbg)}
 .scroll{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:10px}
 table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
 tr:last-child td{border-bottom:0}th{font-size:13px;color:var(--soft)}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
@@ -269,9 +267,12 @@ def badge(status, text=None):
     return f'<span class="tag {status}">{esc(text or STATUS[status])}</span>'
 
 
+SEVERITY = ("failed", "stopped", "lost", "passed")
+
+
 def worst(results):
     found = {r["status"] for r in results}
-    return next(s for s in ("failed", "stopped", "passed") if s in found)
+    return next(s for s in SEVERITY if s in found)
 
 
 def counts(results):
@@ -294,7 +295,8 @@ def copy_shots(results, out):
     for result in results:
         kept = []
         for label, source in result["shots"]:
-            if source.is_file():
+            # A picture that could not be taken leaves an empty file.
+            if source.is_file() and source.stat().st_size:
                 number += 1
                 images.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(source, images / f"{number:04}.png")
@@ -325,8 +327,10 @@ def page(title, facts, results, environments, missing):
     cases = {}
     for result in results:
         cases.setdefault(result["name"], []).append(result)
-    order = sorted(cases.items(), key=lambda item: (("failed", "stopped", "passed").index(worst(item[1])), item[0]))
-    rate = f"{100 * total['passed'] // len(results)}%" if results else "-"
+    order = sorted(cases.items(), key=lambda item: (SEVERITY.index(worst(item[1])), item[0]))
+    # Of the cases that ran to an end; the others say nothing about the app.
+    ran = total["passed"] + total["failed"]
+    rate = f"{100 * total['passed'] // ran}%" if ran else "-"
 
     parts = [
         f"<h1>{esc(title)}</h1>",
@@ -335,6 +339,7 @@ def page(title, facts, results, environments, missing):
         f'<div><b>{len(cases)}</b>Cases</div><div><b>{len(results)}</b>Results</div>'
         f'<div><b class="passed">{total["passed"]}</b>Passed</div><div><b class="failed">{total["failed"]}</b>Failed</div>'
         + (f'<div><b class="stopped">{total["stopped"]}</b>Not finished</div>' if total["stopped"] else "")
+        + (f'<div><b class="lost">{total["lost"]}</b>Not run</div>' if total["lost"] else "")
         + f'<div><b>{rate}</b>Pass rate</div><div><b>{duration(sum(r["seconds"] for r in results))}</b>Test time</div></div>',
     ]
     if missing:
@@ -348,9 +353,9 @@ def page(title, facts, results, environments, missing):
         count = counts(own)
         rows += (f"<tr><td>{esc(name)}</td><td>{esc(info['model'])}, {esc(info['screen'])}, {esc(info['density'])} dpi</td><td>{esc(info['tags'])}</td>"
                  f'<td class="n">{len(own)}</td><td class="n passed">{count["passed"]}</td><td class="n failed">{count["failed"]}</td>'
-                 f'<td class="n stopped">{count["stopped"]}</td><td class="n">{duration(sum(r["seconds"] for r in own))}</td></tr>')
+                 f'<td class="n stopped">{count["stopped"]}</td><td class="n lost">{count["lost"]}</td><td class="n">{duration(sum(r["seconds"] for r in own))}</td></tr>')
     parts.append('<h2>Devices</h2><div class="scroll"><table><tr><th>Ran on</th><th>Emulator</th><th>Tags</th><th class="n">Results</th><th class="n">Passed</th>'
-                 f'<th class="n">Failed</th><th class="n">Not finished</th><th class="n">Time</th></tr>{rows}</table></div>')
+                 f'<th class="n">Failed</th><th class="n">Not finished</th><th class="n">Not run</th><th class="n">Time</th></tr>{rows}</table></div>')
 
     features = sorted({feature_of(r) for r in results})
     parts.append('<h2>Cases</h2><div class="filters">'
@@ -377,10 +382,10 @@ def summary(results, environments, missing):
     cell = lambda text: " ".join(str(text).split()).replace("|", "\\|").replace("<", "&lt;")
     total = counts(results)
     lines = [f"## {total['passed']} of {len(results)} results passed", "",
-             "| Ran on | Passed | Failed | Not finished |", "| --- | ---: | ---: | ---: |"]
+             "| Ran on | Passed | Failed | Not finished | Not run |", "| --- | ---: | ---: | ---: | ---: |"]
     for name, _ in environments:
         count = counts([r for r in results if r["env"] == name])
-        lines.append(f"| {cell(name)} | {count['passed']} | {count['failed']} | {count['stopped']} |")
+        lines.append(f"| {cell(name)} | {count['passed']} | {count['failed']} | {count['stopped']} | {count['lost']} |")
     if missing:
         lines += ["", "**Jobs without complete results**", ""] + [f"- {cell(job)}: {cell(why)}" for job, why in missing]
     bad = [r for r in results if r["status"] != "passed"]
@@ -409,7 +414,7 @@ def main():
         job = folder.name.removeprefix("maestro-")
         seen.add(job)
         planned = plan.get(job, {})
-        info = {"api": "0", "android": "?", "device": "Mobile", "orientation": "portrait", "model": "unknown", "screen": "?",
+        info = {"api": "0", "android": "?", "device": "Mobile", "orientation": "portrait", "model": "unknown", "size": "", "screen": "?",
                 "density": "?", "tags": "", "app": "", "apk": "", **planned, **read_json(folder / "run.json", {})}
         cases = read_job(folder)
         if not cases:
@@ -417,6 +422,9 @@ def main():
             continue
         if not (folder / "report.xml").is_file():
             missing.append((job, f"It stopped after starting {len(cases)} cases."))
+        lost = sum(case["status"] == "lost" for case in cases)
+        if lost:
+            missing.append((job, f"{lost} cases did not run, because the connection to the device was lost. See diagnostics in its results."))
         key = environment(info)
         versions[key[0]] = planned.get("android") or info["android"]
         known = devices.setdefault(key, info)
@@ -427,7 +435,6 @@ def main():
 
     for result in results:
         result["env"] = environment_name(result["key"], versions)
-        result["file"] = re.sub(r"^.*?(?=flows/)", "", result["file"])
     results.sort(key=lambda r: (r["key"], r["name"]))
     environments = [(environment_name(key, versions), devices[key]) for key in sorted(devices)]
 
@@ -453,7 +460,7 @@ def main():
         with open(env["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as file:
             file.write(summary(results, environments, missing))
     total = counts(results)
-    print(f"{args.out / 'index.html'}: {total['passed']} passed, {total['failed']} failed, {total['stopped']} not finished, {len(missing)} jobs incomplete")
+    print(f"{args.out / 'index.html'}: {total['passed']} passed, {total['failed']} failed, {total['stopped']} not finished, {total['lost']} not run, {len(missing)} jobs incomplete")
 
 
 if __name__ == "__main__":
