@@ -1,0 +1,37 @@
+appId: com.vibelabs.vibeplay
+name: "Files - every action and detail can be reached, upright and sideways"
+tags:
+  - ui
+  - files
+  - orientation
+onFlowComplete:
+  - setOrientation: PORTRAIT
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- runFlow:
+    file: ../../../subflows/open_properties.yaml
+    env:
+      QUERY: "QA_Golf"
+      TITLE: "QA_Golf_Clip"
+- scrollUntilVisible:
+    element: "Rename file"
+    direction: DOWN
+- scrollUntilVisible:
+    element: "Add to playlist"
+    direction: DOWN
+- scrollUntilVisible:
+    element: "Share video"
+    direction: DOWN
+- scrollUntilVisible:
+    element: "Delete from device"
+    direction: DOWN
+- scrollUntilVisible:
+    element: "Resolution"
+    direction: DOWN
+- scrollUntilVisible:
+    element: "Location"
+    direction: DOWN
+- setOrientation: LANDSCAPE_LEFT
+- scrollUntilVisible:
+    element: "Location"
+    direction: DOWN

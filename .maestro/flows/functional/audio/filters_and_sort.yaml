@@ -1,0 +1,35 @@
+appId: com.vibelabs.vibeplay
+name: "Audio - lossless, podcast and title order"
+tags:
+  - functional
+  - audio
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- tapOn: "Audio"
+- extendedWaitUntil:
+    visible: "Tracks"
+    timeout: 15000
+- assertVisible: '[0-9]+ tracks? on this device'
+- tapOn: "Lossless"
+- extendedWaitUntil:
+    visible: "QA Lossless"
+    timeout: 15000
+- assertNotVisible: "QA Song One"
+- tapOn: "Podcasts"
+- extendedWaitUntil:
+    visible: "QA Podcast Episode"
+    timeout: 15000
+- assertNotVisible: "QA Lossless"
+- tapOn: "Favorites"
+- extendedWaitUntil:
+    visible: "Nothing matches"
+    timeout: 15000
+- tapOn: "All"
+- tapOn: "Recent"
+- assertVisible: "Title"
+- scrollUntilVisible:
+    element: "QA Song Two"
+    direction: DOWN
+- assertVisible:
+    text: "QA Song Two"
+    below: "QA Song Three"

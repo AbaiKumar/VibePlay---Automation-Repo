@@ -1,0 +1,35 @@
+appId: com.vibelabs.vibeplay
+name: "Settings - theme and player size are kept"
+tags:
+  - ui
+  - settings
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- tapOn: "Settings"
+- assertVisible: "Warm dark"
+- tapOn: "Theme"
+- tapOn: "Light"
+- extendedWaitUntil:
+    visible: "Warm light"
+    timeout: 15000
+- tapOn: "Theme"
+- tapOn: "System"
+- extendedWaitUntil:
+    visible: "Follow device setting"
+    timeout: 15000
+- tapOn: "Player controls size"
+- tapOn: "Large"
+- assertVisible: "Large"
+- runFlow: ../../../subflows/restart.yaml
+- tapOn: "Settings"
+- assertVisible: "Follow device setting"
+- assertVisible: "Large"
+- tapOn: "Video"
+- runFlow:
+    file: ../../../subflows/open_video.yaml
+    env:
+      QUERY: "QA_Alpha"
+      TITLE: "QA_Alpha_Long"
+- runFlow: ../../../subflows/pause_player.yaml
+- assertVisible: "More controls"
+- assertVisible: "Playback position"

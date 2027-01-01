@@ -1,0 +1,15 @@
+appId: com.vibelabs.vibeplay
+name: "Open with - a link to a missing file does not crash"
+tags:
+  - functional
+  - regression
+  - negative
+  - external
+  - system-ui
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- stopApp
+- openLink: "content://media/external/video/media/999999999"
+- runFlow: ../../../subflows/choose_vibeplay_if_asked.yaml
+- runFlow: ../../../subflows/restart.yaml
+- assertVisible: "Library"

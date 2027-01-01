@@ -1,0 +1,33 @@
+appId: com.vibelabs.vibeplay
+name: "Subtitles - every style choice can be reached in the panel"
+tags:
+  - ui
+  - subtitles
+  - player
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- runFlow:
+    file: ../../../subflows/open_video.yaml
+    env:
+      QUERY: "QA_Echo"
+      TITLE: "QA_Echo_MultiTrack"
+- runFlow: ../../../subflows/pause_player.yaml
+- tapOn: "Subtitles"
+- extendedWaitUntil:
+    visible: 'Subtitles \(CC\)'
+    timeout: 15000
+- assertVisible: "Import subtitle from device"
+- scrollUntilVisible:
+    element: "Align left"
+    direction: DOWN
+- scrollUntilVisible:
+    element: "Font size"
+    direction: DOWN
+- scrollUntilVisible:
+    element: "Background color"
+    direction: DOWN
+- scrollUntilVisible:
+    element: "Font color"
+    direction: DOWN
+- tapOn: "Close"
+- assertVisible: "Play"

@@ -1,0 +1,21 @@
+appId: com.vibelabs.vibeplay
+---
+# On the Playlists tab. Creates the playlist NAME with the one video VIDEO.
+# The name is typed last, because the name row scrolls away with the list.
+- tapOn: "New playlist"
+- scrollUntilVisible:
+    element: ${VIDEO}
+    direction: DOWN
+- tapOn: ${VIDEO}
+- assertVisible: "1 selected"
+- scrollUntilVisible:
+    element: "Enter a playlist name"
+    direction: UP
+- tapOn: "Enter a playlist name"
+- inputText: ${NAME}
+- tapOn:
+    text: "Create playlist"
+    rightOf: ${NAME}
+- extendedWaitUntil:
+    visible: "More options for ${NAME}"
+    timeout: 10000

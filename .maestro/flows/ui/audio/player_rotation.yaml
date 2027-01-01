@@ -1,0 +1,30 @@
+appId: com.vibelabs.vibeplay
+name: "Audio - the music player works in landscape"
+tags:
+  - ui
+  - audio
+  - layout
+  - orientation
+onFlowComplete:
+  - setOrientation: PORTRAIT
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- runFlow:
+    file: ../../../subflows/open_track.yaml
+    env:
+      TITLE: "QA Song One"
+- setOrientation: LANDSCAPE_LEFT
+- extendedWaitUntil:
+    visible: "Pause"
+    timeout: 15000
+- assertVisible: "QA Song One"
+- assertVisible: "Next track"
+- tapOn: "Pause"
+- extendedWaitUntil:
+    visible: "Play"
+    timeout: 15000
+- setOrientation: PORTRAIT
+- extendedWaitUntil:
+    visible: "Play"
+    timeout: 15000
+- assertVisible: "QA Song One"

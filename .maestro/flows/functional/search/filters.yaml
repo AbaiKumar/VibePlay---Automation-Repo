@@ -1,0 +1,30 @@
+appId: com.vibelabs.vibeplay
+name: "Search - filters narrow the results"
+tags:
+  - functional
+  - search
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- tapOn: "Search videos and folders"
+- tapOn: "Search videos, folders or playlists"
+- inputText: "QA_"
+- pressKey: Enter
+- assertVisible: 'Videos \([0-9]+\)'
+- assertVisible: 'Folders \([0-9]+\)'
+- tapOn: 'Folders \([0-9]+\)'
+- extendedWaitUntil:
+    visible: "QA_Videos"
+    timeout: 15000
+- assertNotVisible: "QA_Alpha_Long"
+- tapOn: 'Videos \([0-9]+\)'
+- extendedWaitUntil:
+    visible: "QA_.*(Long|Short|HD|Portrait|MultiTrack|Clip|Me)"
+    timeout: 15000
+- tapOn: 'Playlists( \([0-9]+\))?'
+- extendedWaitUntil:
+    visible: "No playlists yet|No matching playlists"
+    timeout: 15000
+- tapOn: "All"
+- extendedWaitUntil:
+    visible: 'Videos \([0-9]+\)'
+    timeout: 15000

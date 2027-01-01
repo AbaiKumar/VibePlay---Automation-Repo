@@ -1,0 +1,22 @@
+appId: com.vibelabs.vibeplay
+name: "Moments - the time moves by one second"
+tags:
+  - functional
+  - moments
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- runFlow: ../../../subflows/play_to_middle.yaml
+- tapOn: "Save moment"
+- extendedWaitUntil:
+    visible: "Save moment at [0-9:]+"
+    timeout: 15000
+- copyTextFrom: "Save moment at [0-9:]+"
+- evalScript: '${output.label = maestro.copiedText}'
+- tapOn: "Forward 1 second"
+- extendedWaitUntil:
+    notVisible: ${output.label}
+    timeout: 5000
+- tapOn: "Back 1 second"
+- extendedWaitUntil:
+    visible: "${output.label}"
+    timeout: 15000

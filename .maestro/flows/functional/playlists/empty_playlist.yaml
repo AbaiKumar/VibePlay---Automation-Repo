@@ -1,0 +1,21 @@
+appId: com.vibelabs.vibeplay
+name: "Playlists - one without videos can be made and opened"
+tags:
+  - functional
+  - playlists
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- runFlow: ../../../subflows/open_playlists.yaml
+- tapOn: "New playlist"
+- tapOn: "Enter a playlist name"
+- inputText: "Empty one"
+- tapOn:
+    text: "Create playlist"
+    rightOf: "Empty one"
+- extendedWaitUntil:
+    visible: "More options for Empty one"
+    timeout: 15000
+- tapOn: "Empty one"
+- extendedWaitUntil:
+    visible: "No videos in this playlist yet\\."
+    timeout: 15000

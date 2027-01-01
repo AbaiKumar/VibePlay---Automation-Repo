@@ -1,0 +1,22 @@
+appId: com.vibelabs.vibeplay
+name: "Home - grid and list view, kept after a restart"
+tags:
+  - ui
+  - home
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- tapOn: "List view"
+- scrollUntilVisible:
+    element: "File actions for QA_Alpha_Long"
+    direction: DOWN
+- runFlow: ../../../subflows/restart.yaml
+- scrollUntilVisible:
+    element: "File actions for QA_Alpha_Long"
+    direction: DOWN
+- scrollUntilVisible:
+    element: "Grid view"
+    direction: UP
+- tapOn: "Grid view"
+- scrollUntilVisible:
+    element: "QA_Alpha_Long"
+    direction: DOWN

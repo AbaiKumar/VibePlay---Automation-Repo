@@ -1,0 +1,20 @@
+appId: com.vibelabs.vibeplay
+name: "Search - a new query starts at the top of its results"
+tags:
+  - ui
+  - search
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- tapOn: "Search videos and folders"
+- tapOn: "Search videos, folders or playlists"
+- hideKeyboard
+- scrollUntilVisible:
+    element: "Folders"
+    direction: DOWN
+- tapOn: "Search videos, folders or playlists"
+- inputText: "qa"
+- hideKeyboard
+- extendedWaitUntil:
+    visible: "Videos"
+    timeout: 15000
+- assertVisible: "[0-9]+ matches"

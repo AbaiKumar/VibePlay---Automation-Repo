@@ -1,0 +1,46 @@
+appId: com.vibelabs.vibeplay
+name: "Playlists - create, open, play and delete"
+tags:
+  - functional
+  - playlists
+  - smoke
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- runFlow: ../../../subflows/open_playlists.yaml
+- assertVisible: "No playlists yet"
+- runFlow:
+    file: ../../../subflows/create_video_playlist.yaml
+    env:
+      NAME: "Trip"
+      VIDEO: "QA_Alpha_Long"
+- runFlow: ../../../subflows/restart.yaml
+- runFlow: ../../../subflows/open_playlists.yaml
+- tapOn: "Trip"
+- extendedWaitUntil:
+    visible: "QA_Alpha_Long"
+    timeout: 15000
+- tapOn: "QA_Alpha_Long"
+- runFlow: ../../../subflows/pause_player.yaml
+- runFlow: ../../../subflows/back_to_tabs.yaml
+- runFlow: ../../../subflows/open_playlists.yaml
+- tapOn: "More options for Trip"
+- tapOn: "Delete playlist"
+- extendedWaitUntil:
+    visible: 'Delete playlist\?'
+    timeout: 15000
+- tapOn: "Cancel"
+- assertVisible: "More options for Trip"
+- tapOn: "More options for Trip"
+- tapOn: "Delete playlist"
+- extendedWaitUntil:
+    visible: 'Delete playlist\?'
+    timeout: 15000
+- tapOn: "Delete"
+- extendedWaitUntil:
+    visible: "No playlists yet"
+    timeout: 15000
+# The video itself stays.
+- tapOn: "Video"
+- scrollUntilVisible:
+    element: "QA_Alpha_Long"
+    direction: DOWN

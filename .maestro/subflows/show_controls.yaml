@@ -1,0 +1,9 @@
+appId: com.vibelabs.vibeplay
+---
+- runFlow:
+    when:
+      notVisible: "Pause|Play"
+    commands:
+      - tapOn:
+          point: "50%,30%"
+          retryTapIfNoChange: false

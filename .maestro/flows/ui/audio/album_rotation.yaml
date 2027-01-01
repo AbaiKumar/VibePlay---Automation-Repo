@@ -1,0 +1,39 @@
+appId: com.vibelabs.vibeplay
+name: "Audio - an open album survives turning the screen"
+tags:
+  - ui
+  - audio
+  - layout
+  - orientation
+onFlowComplete:
+  - setOrientation: PORTRAIT
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- tapOn: "Audio"
+- extendedWaitUntil:
+    visible: "Tracks"
+    timeout: 15000
+- tapOn: "Albums"
+- scrollUntilVisible:
+    element: "QA Album Red"
+    direction: DOWN
+- tapOn: "QA Album Red"
+- extendedWaitUntil:
+    visible: "QA Song Two"
+    timeout: 15000
+- setOrientation: LANDSCAPE_LEFT
+- extendedWaitUntil:
+    visible: "Play"
+    timeout: 15000
+- scrollUntilVisible:
+    element: "QA Song Two"
+    direction: DOWN
+- setOrientation: PORTRAIT
+- extendedWaitUntil:
+    visible: "QA Song Two"
+    timeout: 15000
+- tapOn: "QA Song Two"
+- extendedWaitUntil:
+    visible: "Collapse player"
+    timeout: 15000
+- assertVisible: "QA Song Two"

@@ -1,0 +1,20 @@
+appId: com.vibelabs.vibeplay
+name: "Home - access taken away in Android settings is handled"
+tags:
+  - functional
+  - regression
+  - negative
+  - home
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- stopApp
+- setPermissions:
+    permissions:
+      all: deny
+- launchApp:
+    stopApp: true
+    permissions: {}
+- extendedWaitUntil:
+    visible: "Allow access"
+    timeout: 15000
+- assertNotVisible: "QA_Alpha_Long"

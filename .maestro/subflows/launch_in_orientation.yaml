@@ -1,0 +1,12 @@
+appId: com.vibelabs.vibeplay
+---
+# Fresh start on Home, held the way the script's ORIENTATION says: portrait (also when not set) or landscape.
+- runFlow: launch_ready.yaml
+- runFlow:
+    when:
+      true: ${typeof ORIENTATION !== 'undefined' && ORIENTATION === 'landscape'}
+    commands:
+      - setOrientation: LANDSCAPE_LEFT
+- extendedWaitUntil:
+    visible: "Search videos and folders"
+    timeout: 15000

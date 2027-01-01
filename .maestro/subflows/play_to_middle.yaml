@@ -1,0 +1,10 @@
+appId: com.vibelabs.vibeplay
+---
+# Opens QA_Alpha_Long (5:00), pauses it and goes to about 2:30.
+- runFlow:
+    file: open_video.yaml
+    env:
+      QUERY: "QA_Alpha"
+      TITLE: "QA_Alpha_Long"
+- runFlow: pause_player.yaml
+- runFlow: seek_middle.yaml

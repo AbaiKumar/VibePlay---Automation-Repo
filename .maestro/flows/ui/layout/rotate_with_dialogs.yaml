@@ -1,0 +1,37 @@
+appId: com.vibelabs.vibeplay
+name: "Layout - turning the screen keeps typed text and dialogs"
+tags:
+  - ui
+  - layout
+  - orientation
+onFlowComplete:
+  - setOrientation: PORTRAIT
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- runFlow: ../../../subflows/open_playlists.yaml
+- tapOn: "New playlist"
+- tapOn: "Enter a playlist name"
+- inputText: "Kept"
+- hideKeyboard
+- setOrientation: LANDSCAPE_LEFT
+- extendedWaitUntil:
+    visible: "Kept"
+    timeout: 15000
+- setOrientation: PORTRAIT
+- extendedWaitUntil:
+    visible: "Kept"
+    timeout: 15000
+- tapOn: "Close create playlist sheet"
+- tapOn: "Settings"
+- scrollUntilVisible:
+    element: "Reset settings"
+    direction: DOWN
+- tapOn: "Reset settings"
+- extendedWaitUntil:
+    visible: 'Reset settings\?'
+    timeout: 15000
+- setOrientation: LANDSCAPE_LEFT
+- extendedWaitUntil:
+    visible: 'Reset settings\?'
+    timeout: 15000
+- tapOn: "Cancel"

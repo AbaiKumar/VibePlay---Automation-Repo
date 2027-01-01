@@ -1,0 +1,34 @@
+appId: com.vibelabs.vibeplay
+name: "Settings - history stays empty after a reset while music plays"
+tags:
+  - functional
+  - settings
+  - history
+  - audio
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- runFlow:
+    file: ../../../subflows/open_track.yaml
+    env:
+      TITLE: "QA Song One"
+- runFlow: ../../../subflows/back_to_tabs.yaml
+- tapOn: "Settings"
+- scrollUntilVisible:
+    element: "Reset settings"
+    direction: DOWN
+- tapOn: "Reset settings"
+- tapOn:
+    text: "Reset"
+    rightOf: "Cancel"
+# Lets 14 seconds pass, longer than the player waits between saves; nothing matches this text.
+- extendedWaitUntil:
+    visible: "(a pause in the test)"
+    timeout: 14000
+    optional: true
+- scrollUntilVisible:
+    element: "Watch history"
+    direction: UP
+- tapOn: "Watch history"
+- extendedWaitUntil:
+    visible: "Nothing played yet"
+    timeout: 15000

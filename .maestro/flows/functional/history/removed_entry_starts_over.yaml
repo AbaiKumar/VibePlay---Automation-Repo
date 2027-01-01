@@ -1,0 +1,28 @@
+appId: com.vibelabs.vibeplay
+name: "History - a removed video starts from the beginning"
+tags:
+  - functional
+  - history
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- runFlow: ../../../subflows/play_to_middle.yaml
+- runFlow: ../../../subflows/back_to_tabs.yaml
+- scrollUntilVisible:
+    element: "Watch history"
+    direction: UP
+- tapOn: "Watch history"
+- tapOn: "History options for QA_Alpha_Long"
+- tapOn: "Remove from history"
+- tapOn: "Remove"
+- extendedWaitUntil:
+    visible: "Nothing watched yet"
+    timeout: 15000
+- runFlow: ../../../subflows/back_to_tabs.yaml
+- runFlow:
+    file: ../../../subflows/open_video.yaml
+    env:
+      QUERY: "QA_Alpha"
+      TITLE: "QA_Alpha_Long"
+- runFlow: ../../../subflows/pause_player.yaml
+- runFlow: ../../../subflows/read_position.yaml
+- assertTrue: '${output.position <= 30}'

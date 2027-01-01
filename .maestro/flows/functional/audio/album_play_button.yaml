@@ -1,0 +1,42 @@
+appId: com.vibelabs.vibeplay
+name: "Audio - an album lists its tracks, and Play starts the first"
+tags:
+  - functional
+  - audio
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- tapOn: "Audio"
+- extendedWaitUntil:
+    visible: "Tracks"
+    timeout: 15000
+- tapOn: "Albums"
+- scrollUntilVisible:
+    element: "QA Album Red"
+    direction: DOWN
+- tapOn: "QA Album Red"
+- extendedWaitUntil:
+    visible: "QA Song Two"
+    timeout: 15000
+- assertVisible: "QA Song One"
+- assertVisible: "QA Artist A.*2 tracks"
+- assertNotVisible: "Collapse player"
+- assertNotVisible: "Remove from playlist"
+- tapOn: "Close"
+- extendedWaitUntil:
+    notVisible: "Close"
+    timeout: 15000
+- assertNotVisible: "Collapse player"
+- tapOn: "QA Album Red"
+- extendedWaitUntil:
+    visible: "Play"
+    timeout: 15000
+- tapOn: "Play"
+- extendedWaitUntil:
+    visible: "Collapse player"
+    timeout: 15000
+- assertVisible: "QA Song One"
+- tapOn: "Next track"
+- extendedWaitUntil:
+    notVisible: "QA Song One"
+    timeout: 15000
+- assertVisible: "QA Song Two"

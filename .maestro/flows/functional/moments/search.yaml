@@ -1,0 +1,41 @@
+appId: com.vibelabs.vibeplay
+name: "Moments - search by note and by video, and no match"
+tags:
+  - functional
+  - moments
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- runFlow: ../../../subflows/play_to_middle.yaml
+- tapOn: "Save moment"
+- tapOn: "Describe this moment…"
+- inputText: "Goal"
+- hideKeyboard
+- scrollUntilVisible:
+    element: "Save moment at [0-9:]+"
+    direction: DOWN
+- tapOn: "Save moment at [0-9:]+"
+- extendedWaitUntil:
+    visible: "Saved to moments"
+    timeout: 15000
+- runFlow: ../../../subflows/back_to_tabs.yaml
+- tapOn: "Video"
+- scrollUntilVisible:
+    element: "Saved moments"
+    direction: UP
+- tapOn: "Saved moments"
+- tapOn: "Search videos, moments or notes"
+- inputText: "goal"
+- extendedWaitUntil:
+    visible: "Goal"
+    timeout: 15000
+- tapOn: "Clear search"
+- inputText: "alpha"
+- extendedWaitUntil:
+    visible: "Goal"
+    timeout: 15000
+- tapOn: "Clear search"
+- inputText: "zzqx"
+- extendedWaitUntil:
+    visible: "No matches found"
+    timeout: 15000
+- assertNotVisible: "Goal"

@@ -1,0 +1,35 @@
+appId: com.vibelabs.vibeplay
+name: "Moments - no note gives a name by time, and a time is saved once"
+tags:
+  - functional
+  - regression
+  - negative
+  - moments
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- runFlow: ../../../subflows/play_to_middle.yaml
+- tapOn: "Save moment"
+- scrollUntilVisible:
+    element: "Save moment at [0-9:]+"
+    direction: DOWN
+- tapOn: "Save moment at [0-9:]+"
+- extendedWaitUntil:
+    visible: "Saved to moments"
+    timeout: 15000
+- runFlow: ../../../subflows/close_menu.yaml
+- runFlow: ../../../subflows/pause_player.yaml
+- tapOn: "Save moment"
+- extendedWaitUntil:
+    visible: "You already saved this time"
+    timeout: 15000
+- runFlow: ../../../subflows/close_menu.yaml
+- runFlow: ../../../subflows/back_to_tabs.yaml
+- tapOn: "Video"
+- scrollUntilVisible:
+    element: "Saved moments"
+    direction: UP
+- tapOn: "Saved moments"
+- extendedWaitUntil:
+    visible: "Moment at [0-9:]+"
+    timeout: 15000
+- assertVisible: ".*1 moment.*"

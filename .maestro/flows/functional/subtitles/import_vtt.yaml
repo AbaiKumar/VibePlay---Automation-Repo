@@ -1,0 +1,14 @@
+appId: com.vibelabs.vibeplay
+name: "Subtitles - VTT file is accepted and turned on"
+tags:
+  - functional
+  - subtitles
+  - player
+  - system-ui
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- runFlow:
+    file: ../../../subflows/import_subtitle_accepted.yaml
+    env:
+      FILE: "QA_Subs.vtt"
+      NAME: "QA_Subs"

@@ -1,0 +1,22 @@
+appId: com.vibelabs.vibeplay
+name: "Playlists - closing the sheet discards what was typed"
+tags:
+  - functional
+  - regression
+  - negative
+  - playlists
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- runFlow: ../../../subflows/open_playlists.yaml
+- tapOn: "New playlist"
+- extendedWaitUntil:
+    visible: "Select videos"
+    timeout: 15000
+- tapOn: "Enter a playlist name"
+- inputText: "Discarded"
+- hideKeyboard
+- tapOn: "Close create playlist sheet"
+- extendedWaitUntil:
+    visible: "No playlists yet"
+    timeout: 15000
+- assertNotVisible: "More options for Discarded"

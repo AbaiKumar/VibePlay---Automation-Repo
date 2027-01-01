@@ -1,0 +1,37 @@
+appId: com.vibelabs.vibeplay
+name: "First run - the usage choice is off by default and is kept in Settings"
+tags:
+  - functional
+  - onboarding
+  - privacy
+  - system-ui
+---
+- launchApp:
+    clearState: true
+    permissions:
+      all: unset
+- extendedWaitUntil:
+    visible: "Skip"
+    timeout: 15000
+- tapOn: "Skip"
+- assertVisible:
+    checked: false
+    containsDescendants:
+      - text: "Usage & crash reports"
+- tapOn: "Usage & crash reports"
+- assertVisible:
+    checked: true
+    containsDescendants:
+      - text: "Usage & crash reports"
+- tapOn: "Not now"
+- extendedWaitUntil:
+    visible: "Settings"
+    timeout: 15000
+- tapOn: "Settings"
+- scrollUntilVisible:
+    element: "Share usage and crash data"
+    direction: DOWN
+- assertVisible:
+    checked: true
+    containsDescendants:
+      - text: "Share usage and crash data"

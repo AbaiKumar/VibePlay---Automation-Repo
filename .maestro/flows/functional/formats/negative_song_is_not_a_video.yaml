@@ -1,0 +1,17 @@
+appId: com.vibelabs.vibeplay
+name: "Formats - an audio file is not listed among the videos"
+tags:
+  - functional
+  - regression
+  - negative
+  - formats
+  - search
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- tapOn: "Search videos and folders"
+- tapOn: "Search videos, folders or playlists"
+- inputText: "QA Song"
+- extendedWaitUntil:
+    visible: "No matches found"
+    timeout: 15000
+- assertNotVisible: "QA Song One"

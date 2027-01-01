@@ -1,0 +1,36 @@
+appId: com.vibelabs.vibeplay
+name: "Settings - cancelling the reset keeps a changed setting"
+tags:
+  - functional
+  - regression
+  - negative
+  - settings
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- tapOn: "Settings"
+- scrollUntilVisible:
+    element: "Pause history"
+    direction: DOWN
+- tapOn: "Pause history"
+- assertVisible:
+    checked: true
+    containsDescendants:
+      - text: "Pause history"
+- scrollUntilVisible:
+    element: "Reset settings"
+    direction: DOWN
+- tapOn: "Reset settings"
+- extendedWaitUntil:
+    visible: 'Reset settings\?'
+    timeout: 15000
+- tapOn: "Cancel"
+- extendedWaitUntil:
+    notVisible: 'Reset settings\?'
+    timeout: 15000
+- scrollUntilVisible:
+    element: "Pause history"
+    direction: UP
+- assertVisible:
+    checked: true
+    containsDescendants:
+      - text: "Pause history"

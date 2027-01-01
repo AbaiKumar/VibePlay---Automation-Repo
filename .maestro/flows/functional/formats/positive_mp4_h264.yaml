@@ -1,0 +1,16 @@
+appId: com.vibelabs.vibeplay
+name: "Formats - MP4 with H.264 and AAC plays to the end"
+tags:
+  - functional
+  - regression
+  - positive
+  - basic
+  - formats
+onFlowComplete:
+  - setOrientation: PORTRAIT
+---
+- runFlow: ../../../subflows/launch_in_orientation.yaml
+- runFlow:
+    file: ../../../subflows/play_format.yaml
+    env:
+      TITLE: "QA_Format_MP4_H264"

@@ -1,0 +1,39 @@
+appId: com.vibelabs.vibeplay
+name: "Player - picture size and mute buttons"
+tags:
+  - functional
+  - player
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- runFlow:
+    file: ../../../subflows/open_video.yaml
+    env:
+      QUERY: "QA_Alpha"
+      TITLE: "QA_Alpha_Long"
+- runFlow: ../../../subflows/pause_player.yaml
+- tapOn: "Change picture size"
+- assertVisible:
+    text: "Crop"
+    optional: true
+- tapOn: "Change picture size"
+- assertVisible:
+    text: "Stretch"
+    optional: true
+- tapOn: "Change picture size"
+- assertVisible:
+    text: "Fit"
+    optional: true
+- tapOn: "Mute"
+- assertVisible: "Unmute"
+- tapOn: "Unmute"
+- assertVisible: "Mute"
+- tapOn: "Mute"
+# Mute is not kept for the next time.
+- runFlow: ../../../subflows/back_to_tabs.yaml
+- runFlow:
+    file: ../../../subflows/open_video.yaml
+    env:
+      QUERY: "QA_Alpha"
+      TITLE: "QA_Alpha_Long"
+- runFlow: ../../../subflows/pause_player.yaml
+- assertVisible: "Mute"

@@ -1,0 +1,22 @@
+appId: com.vibelabs.vibeplay
+name: "Formats - a PDF and a subtitle file are not listed as videos"
+tags:
+  - functional
+  - regression
+  - negative
+  - formats
+  - search
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- tapOn: "Search videos and folders"
+- tapOn: "Search videos, folders or playlists"
+- inputText: "QA_NotSubs"
+- extendedWaitUntil:
+    visible: "No matches found"
+    timeout: 15000
+- tapOn: "Clear search"
+- tapOn: "Search videos, folders or playlists"
+- inputText: "QA_Subs"
+- extendedWaitUntil:
+    visible: "No matches found"
+    timeout: 15000

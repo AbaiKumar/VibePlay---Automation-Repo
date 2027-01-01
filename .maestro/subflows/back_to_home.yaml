@@ -1,0 +1,11 @@
+appId: com.vibelabs.vibeplay
+---
+# Goes back until Home's search button is there. In landscape the tabs also show on other screens,
+# so back_to_tabs.yaml would stop too early.
+- repeat:
+    times: 6
+    while:
+      notVisible: "Search videos and folders"
+    commands:
+      - back
+- assertVisible: "Search videos and folders"

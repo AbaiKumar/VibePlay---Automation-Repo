@@ -1,0 +1,66 @@
+appId: com.vibelabs.vibeplay
+name: "Player - A-B repeat is set, loops and is turned off"
+tags:
+  - functional
+  - player
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- runFlow: ../../../subflows/play_to_middle.yaml
+- runFlow: ../../../subflows/read_position.yaml
+- evalScript: '${output.a = output.position}'
+- runFlow: ../../../subflows/open_menu.yaml
+- scrollUntilVisible:
+    element: "AB|AB Repeat"
+    direction: DOWN
+- tapOn: "AB|AB Repeat"
+- assertVisible: "Set B|Set end point"
+# An end less than a second after the start is refused.
+- tapOn: "Set B|Set end point"
+- assertVisible: "Set B|Set end point"
+- runFlow: ../../../subflows/close_menu.yaml
+- tapOn: "Play"
+# Lets 4 seconds pass; nothing matches this text.
+- extendedWaitUntil:
+    visible: "(a pause in the test)"
+    timeout: 4000
+    optional: true
+- runFlow: ../../../subflows/pause_player.yaml
+- runFlow: ../../../subflows/read_position.yaml
+- evalScript: '${output.b = output.position}'
+- runFlow: ../../../subflows/open_menu.yaml
+- scrollUntilVisible:
+    element: "Set B|Set end point"
+    direction: DOWN
+- tapOn: "Set B|Set end point"
+- assertVisible: "AB|AB Repeat"
+- assertNotVisible: "Set B|Set end point"
+- runFlow: ../../../subflows/close_menu.yaml
+- runFlow: ../../../subflows/show_controls.yaml
+- runFlow:
+    when:
+      visible: "Play"
+    commands:
+      - tapOn: "Play"
+# Lets 25 seconds pass; nothing matches this text.
+- extendedWaitUntil:
+    visible: "(a pause in the test)"
+    timeout: 25000
+    optional: true
+- runFlow: ../../../subflows/pause_player.yaml
+- runFlow: ../../../subflows/read_position.yaml
+- assertTrue: '${output.position >= output.a - 2 && output.position <= output.b + 2}'
+- runFlow: ../../../subflows/open_menu.yaml
+- scrollUntilVisible:
+    element: "AB|AB Repeat"
+    direction: DOWN
+- tapOn: "AB|AB Repeat"
+- runFlow: ../../../subflows/close_menu.yaml
+- tapOn: "Play"
+# Lets 25 seconds pass; nothing matches this text.
+- extendedWaitUntil:
+    visible: "(a pause in the test)"
+    timeout: 25000
+    optional: true
+- runFlow: ../../../subflows/pause_player.yaml
+- runFlow: ../../../subflows/read_position.yaml
+- assertTrue: '${output.position > output.b + 2}'

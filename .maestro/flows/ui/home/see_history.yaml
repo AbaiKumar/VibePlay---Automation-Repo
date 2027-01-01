@@ -1,0 +1,15 @@
+appId: com.vibelabs.vibeplay
+name: "Home - See history opens the watch history"
+tags:
+  - ui
+  - home
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- runFlow: ../../../subflows/play_to_middle.yaml
+- runFlow: ../../../subflows/back_to_tabs.yaml
+- scrollUntilVisible:
+    element: "See history"
+    direction: DOWN
+- tapOn: "See history"
+- assertVisible: "Recently played on this device"
+- assertVisible: "QA_Alpha_Long"

@@ -1,0 +1,18 @@
+appId: com.vibelabs.vibeplay
+name: "Player - a video without sound explains the empty track list"
+tags:
+  - functional
+  - regression
+  - negative
+  - player
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- runFlow:
+    file: ../../../subflows/open_video.yaml
+    env:
+      QUERY: "QA_Charlie"
+      TITLE: "QA_Charlie_Silent_HD"
+- runFlow: ../../../subflows/pause_player.yaml
+- runFlow: ../../../subflows/open_menu.yaml
+- tapOn: "Audio track"
+- assertVisible: "This video has no audio"

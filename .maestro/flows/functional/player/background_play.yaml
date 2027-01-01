@@ -1,0 +1,32 @@
+appId: com.vibelabs.vibeplay
+name: "Player - background play goes on with the app in the background"
+tags:
+  - functional
+  - player
+  - background
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- runFlow: ../../../subflows/play_to_middle.yaml
+- runFlow: ../../../subflows/open_menu.yaml
+- scrollUntilVisible:
+    element: "Background play"
+    direction: DOWN
+- tapOn: "Background play"
+- assertVisible: "On"
+- runFlow: ../../../subflows/close_menu.yaml
+- runFlow: ../../../subflows/pause_player.yaml
+- runFlow: ../../../subflows/read_position.yaml
+- evalScript: '${output.before = output.position}'
+- tapOn: "Play"
+- pressKey: Home
+# Lets 12 seconds pass; nothing matches this text.
+- extendedWaitUntil:
+    visible: "(a pause in the test)"
+    timeout: 12000
+    optional: true
+- launchApp:
+    stopApp: false
+    permissions: {}
+- runFlow: ../../../subflows/pause_player.yaml
+- runFlow: ../../../subflows/read_position.yaml
+- assertTrue: '${output.position - output.before >= 10}'

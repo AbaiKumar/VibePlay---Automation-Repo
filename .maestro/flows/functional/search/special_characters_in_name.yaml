@@ -1,0 +1,15 @@
+appId: com.vibelabs.vibeplay
+name: "Search - a name with symbols and other scripts opens"
+tags:
+  - functional
+  - search
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- runFlow:
+    file: ../../../subflows/open_video.yaml
+    env:
+      QUERY: "Foxtrot"
+      TITLE: "QA Foxtrot.*"
+- runFlow: ../../../subflows/pause_player.yaml
+- runFlow: ../../../subflows/back_to_tabs.yaml
+- assertVisible: "Resume QA Foxtrot.*"

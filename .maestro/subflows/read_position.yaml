@@ -1,0 +1,7 @@
+appId: com.vibelabs.vibeplay
+---
+# Player paused, controls on screen. The result is in output.position, in seconds.
+- copyTextFrom:
+    text: '[0-9:]{5,8}'
+    leftOf: "Playback position"
+- runScript: ../js/read_position.js

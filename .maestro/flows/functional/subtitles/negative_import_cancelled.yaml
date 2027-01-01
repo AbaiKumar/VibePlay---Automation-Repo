@@ -1,0 +1,27 @@
+appId: com.vibelabs.vibeplay
+name: "Subtitles - leaving the file picker changes nothing"
+tags:
+  - functional
+  - regression
+  - negative
+  - subtitles
+  - player
+  - system-ui
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- runFlow:
+    file: ../../../subflows/open_video.yaml
+    env:
+      QUERY: "QA_Alpha"
+      TITLE: "QA_Alpha_Long"
+- runFlow: ../../../subflows/pause_player.yaml
+- tapOn: "Subtitles"
+- tapOn: "Import subtitle from device"
+- extendedWaitUntil:
+    notVisible: "Import subtitle from device"
+    timeout: 15000
+- back
+- extendedWaitUntil:
+    visible: "Import subtitle from device|Play"
+    timeout: 15000
+- assertNotVisible: "This file can't be used\\..*"

@@ -1,0 +1,27 @@
+appId: com.vibelabs.vibeplay
+name: "Settings - an unknown language finds nothing and the language stays"
+tags:
+  - functional
+  - regression
+  - negative
+  - settings
+  - localization
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- tapOn: "Settings"
+- tapOn: "Language"
+- extendedWaitUntil:
+    visible: "App language"
+    timeout: 15000
+- tapOn: "Search languages…"
+- inputText: "zzqx"
+- extendedWaitUntil:
+    visible: "No matching languages"
+    timeout: 15000
+- hideKeyboard
+- tapOn: "Close language selector"
+- extendedWaitUntil:
+    notVisible: "App language"
+    timeout: 15000
+- assertVisible: "Settings"
+- assertVisible: "English"

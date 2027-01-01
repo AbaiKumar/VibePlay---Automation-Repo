@@ -1,0 +1,23 @@
+appId: com.vibelabs.vibeplay
+name: "Playlists - the selection count follows the choices"
+tags:
+  - ui
+  - playlists
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- runFlow: ../../../subflows/open_playlists.yaml
+- tapOn: "New playlist"
+- scrollUntilVisible:
+    element: "QA_Alpha_Long"
+    direction: DOWN
+- tapOn: "QA_Alpha_Long"
+- scrollUntilVisible:
+    element: "1 selected"
+    direction: UP
+- scrollUntilVisible:
+    element: "QA_Alpha_Long"
+    direction: DOWN
+- tapOn: "QA_Alpha_Long"
+- scrollUntilVisible:
+    element: "0 selected"
+    direction: UP

@@ -1,0 +1,29 @@
+appId: com.vibelabs.vibeplay
+name: "Files - an empty file name is refused and the name stays"
+tags:
+  - functional
+  - regression
+  - negative
+  - files
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- runFlow:
+    file: ../../../subflows/open_properties.yaml
+    env:
+      QUERY: "QA_Golf"
+      TITLE: "QA_Golf_Clip"
+- tapOn: "Rename file"
+- extendedWaitUntil:
+    visible: "File name"
+    timeout: 15000
+- tapOn: "File name"
+- eraseText: 60
+- tapOn: "Save"
+- extendedWaitUntil:
+    visible: "File name can't be empty"
+    timeout: 15000
+- tapOn: "Cancel"
+- extendedWaitUntil:
+    notVisible: "File name can't be empty"
+    timeout: 15000
+- assertVisible: "QA_Golf_Clip.*"

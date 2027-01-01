@@ -1,0 +1,19 @@
+appId: com.vibelabs.vibeplay
+name: "Player - reopening goes on where it stopped, also after the app was closed"
+tags:
+  - functional
+  - player
+  - smoke
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- runFlow: ../../../subflows/play_to_middle.yaml
+- runFlow: ../../../subflows/back_to_tabs.yaml
+- runFlow: ../../../subflows/restart.yaml
+- runFlow:
+    file: ../../../subflows/open_video.yaml
+    env:
+      QUERY: "QA_Alpha"
+      TITLE: "QA_Alpha_Long"
+- runFlow: ../../../subflows/pause_player.yaml
+- runFlow: ../../../subflows/read_position.yaml
+- assertTrue: '${output.position >= 140 && output.position <= 175}'

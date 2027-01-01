@@ -1,0 +1,46 @@
+appId: com.vibelabs.vibeplay
+name: "Files - rename a video; an empty name is refused"
+tags:
+  - functional
+  - files
+  - destructive
+  - system-ui
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- runFlow:
+    file: ../../../subflows/open_properties.yaml
+    env:
+      QUERY: "QA_Rename"
+      TITLE: "QA_Rename_Me"
+- tapOn: "Rename file"
+- extendedWaitUntil:
+    visible: "File name"
+    timeout: 15000
+- tapOn: "Cancel"
+- assertVisible: "QA_Rename_Me.*"
+- tapOn: "Rename file"
+- tapOn: "File name"
+- eraseText: 60
+- tapOn: "Save"
+- extendedWaitUntil:
+    visible: "File name can't be empty"
+    timeout: 15000
+- inputText: "QA_New_Name"
+- tapOn: "Save"
+- runFlow: ../../../subflows/approve_file_edit.yaml
+- extendedWaitUntil:
+    visible: "QA_New_Name"
+    timeout: 15000
+- runFlow: ../../../subflows/back_to_tabs.yaml
+- tapOn: "Video"
+- tapOn: "Search videos and folders"
+- runFlow:
+    when:
+      visible: "Clear search"
+    commands:
+      - tapOn: "Clear search"
+- tapOn: "Search videos, folders or playlists"
+- inputText: "QA_New"
+- extendedWaitUntil:
+    visible: "QA_New_Name"
+    timeout: 15000

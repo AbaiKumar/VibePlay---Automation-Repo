@@ -1,0 +1,22 @@
+appId: com.vibelabs.vibeplay
+name: "Player - double-tap skips 10 seconds each way"
+tags:
+  - functional
+  - player
+  - gestures
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- runFlow: ../../../subflows/play_to_middle.yaml
+- runFlow: ../../../subflows/read_position.yaml
+- evalScript: '${output.before = output.position}'
+- doubleTapOn:
+    point: "85%,35%"
+- runFlow: ../../../subflows/pause_player.yaml
+- runFlow: ../../../subflows/read_position.yaml
+- assertTrue: '${output.position - output.before >= 8 && output.position - output.before <= 20}'
+- evalScript: '${output.before = output.position}'
+- doubleTapOn:
+    point: "15%,35%"
+- runFlow: ../../../subflows/pause_player.yaml
+- runFlow: ../../../subflows/read_position.yaml
+- assertTrue: '${output.before - output.position >= 2 && output.before - output.position <= 12}'

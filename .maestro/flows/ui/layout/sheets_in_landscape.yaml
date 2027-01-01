@@ -1,0 +1,64 @@
+appId: com.vibelabs.vibeplay
+name: "Layout - language, report and new playlist work in landscape"
+tags:
+  - ui
+  - layout
+  - orientation
+onFlowComplete:
+  - setOrientation: PORTRAIT
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- setOrientation: LANDSCAPE_LEFT
+- tapOn: "Settings"
+- scrollUntilVisible:
+    element: "Language"
+    direction: DOWN
+- tapOn: "Language"
+- scrollUntilVisible:
+    element: "Français"
+    direction: DOWN
+- tapOn: "Français"
+- extendedWaitUntil:
+    visible: "Langue"
+    timeout: 15000
+- tapOn: "Langue"
+- scrollUntilVisible:
+    element: "English"
+    direction: UP
+- tapOn: "English"
+- extendedWaitUntil:
+    visible: "Language"
+    timeout: 15000
+- scrollUntilVisible:
+    element: "Report a problem"
+    direction: DOWN
+- tapOn: "Report a problem"
+- extendedWaitUntil:
+    visible: "What went wrong.*|Describe.*|.*Crash.*"
+    timeout: 15000
+- back
+- tapOn: "Audio"
+- extendedWaitUntil:
+    visible: "Tracks"
+    timeout: 15000
+- tapOn:
+    text: "Playlists"
+    index: 0
+- tapOn: "New playlist"
+- extendedWaitUntil:
+    visible: "Enter a playlist name"
+    timeout: 15000
+- tapOn: "Enter a playlist name"
+- inputText: "Wide"
+- hideKeyboard
+- scrollUntilVisible:
+    element: "QA Song Two"
+    direction: DOWN
+- tapOn: "QA Song Two"
+- scrollUntilVisible:
+    element: "Create playlist"
+    direction: UP
+- tapOn: "Create playlist"
+- extendedWaitUntil:
+    visible: "Wide"
+    timeout: 15000

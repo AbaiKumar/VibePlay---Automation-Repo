@@ -1,0 +1,21 @@
+appId: com.vibelabs.vibeplay
+name: "Files - Share video opens the system sheet"
+tags:
+  - functional
+  - files
+  - system-ui
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- runFlow:
+    file: ../../../subflows/open_properties.yaml
+    env:
+      QUERY: "QA_Alpha"
+      TITLE: "QA_Alpha_Long"
+- tapOn: "Share video"
+- extendedWaitUntil:
+    notVisible: "Manage file"
+    timeout: 15000
+- back
+- extendedWaitUntil:
+    visible: "Manage file"
+    timeout: 15000

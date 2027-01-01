@@ -1,0 +1,9 @@
+appId: com.vibelabs.vibeplay
+---
+# Closes whichever player panel is open.
+- repeat:
+    times: 3
+    while:
+      visible: "Close"
+    commands:
+      - tapOn: "Close"

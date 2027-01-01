@@ -1,0 +1,22 @@
+appId: com.vibelabs.vibeplay
+name: "Player - the position survives the app being stopped while playing"
+tags:
+  - functional
+  - player
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- runFlow: ../../../subflows/play_to_middle.yaml
+- tapOn: "Play"
+# Lets 6 seconds pass; nothing matches this text.
+- extendedWaitUntil:
+    visible: "(a pause in the test)"
+    timeout: 6000
+    optional: true
+- runFlow: ../../../subflows/restart.yaml
+- extendedWaitUntil:
+    visible: "Resume QA_Alpha_Long"
+    timeout: 15000
+- tapOn: "Resume QA_Alpha_Long"
+- runFlow: ../../../subflows/pause_player.yaml
+- runFlow: ../../../subflows/read_position.yaml
+- assertTrue: '${output.position >= 120}'

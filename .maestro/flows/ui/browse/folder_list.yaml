@@ -1,0 +1,23 @@
+appId: com.vibelabs.vibeplay
+name: "Browse - title, filters and folder rows, upright and sideways"
+tags:
+  - ui
+  - browse
+  - orientation
+onFlowComplete:
+  - setOrientation: PORTRAIT
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- tapOn: "Browse"
+- extendedWaitUntil:
+    visible: "Folders on this device"
+    timeout: 15000
+- assertVisible: "Videos"
+- scrollUntilVisible:
+    element: "Open QA_Clips"
+    direction: DOWN
+- assertVisible: "2 videos • .*"
+- setOrientation: LANDSCAPE_LEFT
+- scrollUntilVisible:
+    element: "Open QA_Clips"
+    direction: DOWN

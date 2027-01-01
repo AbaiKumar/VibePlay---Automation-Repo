@@ -1,0 +1,31 @@
+appId: com.vibelabs.vibeplay
+name: "Player - lock blocks controls, gestures and back"
+tags:
+  - functional
+  - player
+  - smoke
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- runFlow:
+    file: ../../../subflows/open_video.yaml
+    env:
+      QUERY: "QA_Alpha"
+      TITLE: "QA_Alpha_Long"
+- runFlow: ../../../subflows/pause_player.yaml
+- tapOn: "Play"
+- runFlow: ../../../subflows/show_controls.yaml
+- tapOn: "Lock"
+- extendedWaitUntil:
+    visible: "Screen locked — Tap to unlock"
+    timeout: 15000
+- assertNotVisible: "More controls"
+- back
+- runFlow: ../../../subflows/locked_banner.yaml
+- assertNotVisible: "Library"
+- doubleTapOn:
+    point: "85%,35%"
+- assertNotVisible: "More controls"
+- runFlow: ../../../subflows/locked_banner.yaml
+- tapOn: "Screen locked — Tap to unlock"
+- runFlow: ../../../subflows/pause_player.yaml
+- assertVisible: "More controls"

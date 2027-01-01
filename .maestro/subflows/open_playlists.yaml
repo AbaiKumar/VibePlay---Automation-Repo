@@ -1,0 +1,11 @@
+appId: com.vibelabs.vibeplay
+---
+# From a tab, on a phone held upright: playlists are the second tab of the Video screen.
+- tapOn: "Video"
+- extendedWaitUntil:
+    visible: "Playlists"
+    timeout: 15000
+- tapOn: "Playlists"
+- extendedWaitUntil:
+    visible: "New playlist"
+    timeout: 15000

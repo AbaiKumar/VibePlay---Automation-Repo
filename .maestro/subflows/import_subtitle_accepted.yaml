@@ -1,0 +1,20 @@
+appId: com.vibelabs.vibeplay
+---
+# From Home. The subtitle FILE is accepted, turned on, and shown by its name without extension, NAME.
+- runFlow: import_subtitle.yaml
+- extendedWaitUntil:
+    visible: 'Subtitles \(CC\)|Play'
+    timeout: 15000
+- runFlow:
+    when:
+      notVisible: 'Subtitles \(CC\)'
+    commands:
+      - tapOn: "Subtitles"
+- extendedWaitUntil:
+    visible: ".*${NAME}.*"
+    timeout: 15000
+- assertVisible:
+    checked: true
+    containsDescendants:
+      - text: "Subtitles on or off"
+- assertNotVisible: "This file can't be used\\..*"

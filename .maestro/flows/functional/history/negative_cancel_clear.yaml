@@ -1,0 +1,27 @@
+appId: com.vibelabs.vibeplay
+name: "History - cancelling Clear all keeps the history"
+tags:
+  - functional
+  - regression
+  - negative
+  - history
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- runFlow: ../../../subflows/play_to_middle.yaml
+- runFlow: ../../../subflows/back_to_tabs.yaml
+- scrollUntilVisible:
+    element: "Watch history"
+    direction: UP
+- tapOn: "Watch history"
+- extendedWaitUntil:
+    visible: "QA_Alpha_Long"
+    timeout: 15000
+- tapOn: "Clear all"
+- extendedWaitUntil:
+    visible: 'Clear watch history\?'
+    timeout: 15000
+- tapOn: "Cancel"
+- extendedWaitUntil:
+    notVisible: 'Clear watch history\?'
+    timeout: 15000
+- assertVisible: "QA_Alpha_Long"

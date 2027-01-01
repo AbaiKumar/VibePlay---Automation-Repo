@@ -1,0 +1,15 @@
+appId: com.vibelabs.vibeplay
+name: "Home - survives going to the background"
+tags:
+  - functional
+  - home
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- pressKey: Home
+- launchApp:
+    stopApp: false
+    permissions: {}
+- extendedWaitUntil:
+    visible: "Library"
+    timeout: 15000
+- assertVisible: '[0-9]+ videos? on this device'

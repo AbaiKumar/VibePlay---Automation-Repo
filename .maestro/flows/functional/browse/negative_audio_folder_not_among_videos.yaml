@@ -1,0 +1,18 @@
+appId: com.vibelabs.vibeplay
+name: "Browse - a folder with only music is not listed under Videos"
+tags:
+  - functional
+  - regression
+  - negative
+  - browse
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- tapOn: "Browse"
+- extendedWaitUntil:
+    visible: "Folders on this device"
+    timeout: 15000
+- scrollUntilVisible:
+    element: "Open QA_Videos"
+    direction: DOWN
+- assertNotVisible: "Open QA_Music"
+- assertNotVisible: "Open QA_Podcasts"

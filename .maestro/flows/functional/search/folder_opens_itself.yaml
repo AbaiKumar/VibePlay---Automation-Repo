@@ -1,0 +1,27 @@
+appId: com.vibelabs.vibeplay
+name: "Search - a folder in the results opens itself, and back returns"
+tags:
+  - functional
+  - search
+  - browse
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- tapOn: "Search videos and folders"
+- tapOn: "Search videos, folders or playlists"
+- inputText: "QA_Clips"
+- extendedWaitUntil:
+    visible: 'Folders \(1\)'
+    timeout: 15000
+- tapOn: 'Folders \(1\)'
+- tapOn:
+    text: "QA_Clips"
+    index: 1
+- extendedWaitUntil:
+    visible: "QA_Golf_Clip"
+    timeout: 15000
+- assertNotVisible: "Folders on this device"
+- assertNotVisible: "QA_Alpha_Long"
+- back
+- extendedWaitUntil:
+    visible: 'Folders \(1\)'
+    timeout: 15000

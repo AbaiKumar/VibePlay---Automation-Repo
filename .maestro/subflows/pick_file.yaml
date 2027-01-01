@@ -1,0 +1,15 @@
+appId: com.vibelabs.vibeplay
+---
+# In Android's file picker (Google's version): finds FILE by name and picks it.
+- tapOn:
+    id: ".*option_menu_search|.*search_button|.*searchbar.*"
+- inputText: ${FILE}
+- pressKey: Enter
+- extendedWaitUntil:
+    visible:
+      id: "android:id/title"
+      text: ${FILE}
+    timeout: 15000
+- tapOn:
+    id: "android:id/title"
+    text: ${FILE}

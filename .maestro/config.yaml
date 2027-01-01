@@ -1,0 +1,3 @@
+# Used for a full run. Flows are independent: each one clears the app's data and starts again.
+flows:
+  - "flows/**"

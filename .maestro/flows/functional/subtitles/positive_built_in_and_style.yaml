@@ -1,0 +1,45 @@
+appId: com.vibelabs.vibeplay
+name: "Subtitles - built-in subtitles, on, off and style"
+tags:
+  - functional
+  - regression
+  - positive
+  - subtitles
+  - player
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- runFlow:
+    file: ../../../subflows/open_video.yaml
+    env:
+      QUERY: "QA_Echo"
+      TITLE: "QA_Echo_MultiTrack"
+- runFlow: ../../../subflows/pause_player.yaml
+- tapOn: "Subtitles"
+- extendedWaitUntil:
+    visible: 'Subtitles \(CC\)'
+    timeout: 15000
+- tapOn: "Selected subtitle"
+- tapOn: "English.*"
+- assertVisible:
+    checked: true
+    containsDescendants:
+      - text: "Subtitles on or off"
+- tapOn: "Subtitles on or off"
+- assertVisible:
+    checked: false
+    containsDescendants:
+      - text: "Subtitles on or off"
+- tapOn: "Subtitles on or off"
+- scrollUntilVisible:
+    element: "Align right"
+    direction: DOWN
+- tapOn: "Align right"
+- scrollUntilVisible:
+    element: "Font size"
+    direction: DOWN
+- assertVisible: '[0-9]+ sp'
+- scrollUntilVisible:
+    element: "Font color"
+    direction: DOWN
+- tapOn: "Close"
+- assertVisible: "Play"

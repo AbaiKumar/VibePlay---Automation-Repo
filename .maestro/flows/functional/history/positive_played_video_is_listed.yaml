@@ -1,0 +1,23 @@
+appId: com.vibelabs.vibeplay
+name: "Basic - a played video is listed in the history"
+tags:
+  - functional
+  - regression
+  - positive
+  - history
+  - basic
+onFlowComplete:
+  - setOrientation: PORTRAIT
+---
+- runFlow: ../../../subflows/launch_in_orientation.yaml
+- runFlow:
+    file: ../../../subflows/open_video.yaml
+    env:
+      QUERY: "QA_Alpha"
+      TITLE: "QA_Alpha_Long"
+- assertNotVisible: "This video can't be played"
+- runFlow: ../../../subflows/back_to_home.yaml
+- tapOn: "Watch history"
+- extendedWaitUntil:
+    visible: "History options for QA_Alpha_Long"
+    timeout: 15000

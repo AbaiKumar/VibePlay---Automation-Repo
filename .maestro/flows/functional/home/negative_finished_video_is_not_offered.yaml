@@ -1,0 +1,22 @@
+appId: com.vibelabs.vibeplay
+name: "Home - a video watched to its end is not offered to resume"
+tags:
+  - functional
+  - regression
+  - negative
+  - home
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- runFlow:
+    file: ../../../subflows/open_video.yaml
+    env:
+      QUERY: "QA_Bravo"
+      TITLE: "QA_Bravo_Short"
+- extendedWaitUntil:
+    visible: "Replay"
+    timeout: 15000
+- runFlow: ../../../subflows/back_to_tabs.yaml
+- extendedWaitUntil:
+    visible: "Recently played"
+    timeout: 15000
+- assertNotVisible: "Continue watching"

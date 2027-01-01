@@ -1,0 +1,28 @@
+appId: com.vibelabs.vibeplay
+name: "Search - a folder opened twice quickly needs one step back"
+tags:
+  - functional
+  - search
+  - browse
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- tapOn: "Search videos and folders"
+- tapOn: "Search videos, folders or playlists"
+- inputText: "QA_Clips"
+- hideKeyboard
+- tapOn: 'Folders \(1\)'
+- extendedWaitUntil:
+    visible: "QA_Clips"
+    timeout: 15000
+- doubleTapOn:
+    text: "QA_Clips"
+    index: 1
+    delay: 60
+- extendedWaitUntil:
+    visible: "QA_Golf_Clip"
+    timeout: 15000
+- back
+- extendedWaitUntil:
+    visible: 'Folders \(1\)'
+    timeout: 15000
+- assertNotVisible: "QA_Golf_Clip"

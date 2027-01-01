@@ -1,0 +1,31 @@
+appId: com.vibelabs.vibeplay
+name: "Settings - version, licences and the privacy policy"
+tags:
+  - ui
+  - settings
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- tapOn: "Settings"
+- scrollUntilVisible:
+    element: "About VibePlay"
+    direction: DOWN
+- tapOn: "About VibePlay"
+- extendedWaitUntil:
+    visible: "What’s new"
+    timeout: 15000
+- assertVisible: "The first release of VibePlay"
+- tapOn: "About"
+- extendedWaitUntil:
+    visible: 'Version [0-9]+\.[0-9]+\.[0-9]+.*'
+    timeout: 15000
+- tapOn: "Privacy policy"
+- extendedWaitUntil:
+    visible: "VibePlay Privacy Policy"
+    timeout: 15000
+- swipe:
+    direction: LEFT
+- extendedWaitUntil:
+    visible: "Apache License.*"
+    timeout: 15000
+- back
+- assertVisible: "Settings"

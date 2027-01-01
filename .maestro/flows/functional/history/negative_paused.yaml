@@ -1,0 +1,39 @@
+appId: com.vibelabs.vibeplay
+name: "History - nothing is recorded while history is paused"
+tags:
+  - functional
+  - regression
+  - negative
+  - history
+  - smoke
+  - privacy
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- tapOn: "Settings"
+- scrollUntilVisible:
+    element: "Pause history"
+    direction: DOWN
+- assertVisible:
+    checked: false
+    containsDescendants:
+      - text: "Pause history"
+- tapOn: "Pause history"
+- assertVisible:
+    checked: true
+    containsDescendants:
+      - text: "Pause history"
+- runFlow: ../../../subflows/restart.yaml
+- tapOn: "Video"
+- runFlow: ../../../subflows/play_to_middle.yaml
+- runFlow: ../../../subflows/back_to_tabs.yaml
+- assertNotVisible: "Continue watching"
+- scrollUntilVisible:
+    element: "Watch history"
+    direction: UP
+- tapOn: "Watch history"
+- extendedWaitUntil:
+    visible: "Nothing watched yet"
+    timeout: 15000
+- runFlow: ../../../subflows/back_to_tabs.yaml
+- tapOn: "Search videos and folders"
+- assertNotVisible: "Remove QA_Alpha search"

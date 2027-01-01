@@ -1,0 +1,26 @@
+appId: com.vibelabs.vibeplay
+name: "Audio - music goes on in the background"
+tags:
+  - functional
+  - audio
+  - background
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- runFlow:
+    file: ../../../subflows/open_track.yaml
+    env:
+      TITLE: "QA Song One"
+- assertVisible: "Pause"
+- pressKey: Home
+# Lets 8 seconds pass; nothing matches this text.
+- extendedWaitUntil:
+    visible: "(a pause in the test)"
+    timeout: 8000
+    optional: true
+- launchApp:
+    stopApp: false
+    permissions: {}
+- extendedWaitUntil:
+    visible: "Pause"
+    timeout: 15000
+- assertVisible: "QA Song One"

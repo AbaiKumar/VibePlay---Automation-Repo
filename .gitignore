@@ -1,0 +1,6 @@
+# Only the protected copy, apk/app.zip, belongs in Git. See scripts/protect_apk.py.
+apk/*.apk
+apk/*.tmp
+# Reports of local runs.
+build/
+__pycache__/

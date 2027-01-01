@@ -1,0 +1,11 @@
+appId: com.vibelabs.vibeplay
+---
+# A new process with the saved data and permissions kept.
+- stopApp
+- launchApp:
+    clearState: false
+    stopApp: true
+    permissions: {}
+- extendedWaitUntil:
+    visible: "Settings"
+    timeout: 30000

@@ -1,0 +1,33 @@
+appId: com.vibelabs.vibeplay
+name: "Settings - a report without a connection says so and keeps the text"
+tags:
+  - functional
+  - settings
+  - network
+onFlowComplete:
+  - setAirplaneMode: disabled
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- tapOn: "Settings"
+- scrollUntilVisible:
+    element: "Report a problem"
+    direction: DOWN
+- tapOn: "Report a problem"
+- tapOn: "Describe the problem"
+- inputText: "Automated UI test, please ignore"
+- hideKeyboard
+# The report goes to the QA backend if the device is still online, so the connection is cut first.
+- setAirplaneMode: enabled
+# Lets 4 seconds pass; nothing matches this text.
+- extendedWaitUntil:
+    visible: "(a pause in the test)"
+    timeout: 4000
+    optional: true
+- scrollUntilVisible:
+    element: "Send report"
+    direction: DOWN
+- tapOn: "Send report"
+- extendedWaitUntil:
+    visible: "You are not connected to the internet"
+    timeout: 15000
+- assertVisible: "Automated UI test, please ignore"

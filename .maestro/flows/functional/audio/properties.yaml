@@ -1,0 +1,38 @@
+appId: com.vibelabs.vibeplay
+name: "Audio - properties of a tagged and an untagged file"
+tags:
+  - functional
+  - audio
+  - files
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- tapOn: "Audio"
+- extendedWaitUntil:
+    visible: "Tracks"
+    timeout: 15000
+- scrollUntilVisible:
+    element: "Track options for QA Lossless"
+    direction: DOWN
+- tapOn: "Track options for QA Lossless"
+- extendedWaitUntil:
+    visible: "File properties"
+    timeout: 15000
+- scrollUntilVisible:
+    element: "QA Artist B.*"
+    direction: DOWN
+- scrollUntilVisible:
+    element: "QA Album Blue"
+    direction: DOWN
+- scrollUntilVisible:
+    element: "Format"
+    direction: DOWN
+- assertVisible: ".*FLAC.*"
+- runFlow: ../../../subflows/back_to_tabs.yaml
+- scrollUntilVisible:
+    element: "Track options for qa_untagged"
+    direction: DOWN
+- tapOn: "Track options for qa_untagged"
+- extendedWaitUntil:
+    visible: "File properties"
+    timeout: 15000
+- assertVisible: ".*Unknown artist.*"

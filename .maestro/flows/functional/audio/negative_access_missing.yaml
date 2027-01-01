@@ -1,0 +1,32 @@
+appId: com.vibelabs.vibeplay
+name: "Audio - without access the tab says how to give it"
+tags:
+  - functional
+  - regression
+  - negative
+  - audio
+---
+- launchApp:
+    clearState: true
+    permissions:
+      all: deny
+- extendedWaitUntil:
+    visible: "Skip"
+    timeout: 15000
+- tapOn: "Skip"
+- tapOn: "Not now"
+- extendedWaitUntil:
+    visible: "Audio"
+    timeout: 15000
+- tapOn: "Audio"
+- runFlow:
+    when:
+      visible:
+        id: ".*permission_deny.*button"
+    commands:
+      - tapOn:
+          id: ".*permission_deny.*button"
+- extendedWaitUntil:
+    visible: "Allow access to your audio"
+    timeout: 15000
+- assertNotVisible: "QA Song One"

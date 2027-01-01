@@ -1,0 +1,11 @@
+appId: com.vibelabs.vibeplay
+---
+# While locked, a tap brings up only the unlock button.
+- runFlow:
+    when:
+      notVisible: "Screen locked — Tap to unlock"
+    commands:
+      - tapOn:
+          point: "50%,30%"
+          retryTapIfNoChange: false
+- assertVisible: "Screen locked — Tap to unlock"

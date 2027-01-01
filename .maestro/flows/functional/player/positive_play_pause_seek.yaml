@@ -1,0 +1,36 @@
+appId: com.vibelabs.vibeplay
+name: "Basic - play, pause and seek"
+tags:
+  - functional
+  - regression
+  - positive
+  - player
+  - basic
+  - smoke
+onFlowComplete:
+  - setOrientation: PORTRAIT
+---
+- runFlow: ../../../subflows/launch_in_orientation.yaml
+- runFlow:
+    file: ../../../subflows/open_video.yaml
+    env:
+      QUERY: "QA_Alpha"
+      TITLE: "QA_Alpha_Long"
+- runFlow: ../../../subflows/pause_player.yaml
+- assertVisible: "QA_Alpha_Long"
+- assertVisible: "05:00"
+- runFlow: ../../../subflows/seek_middle.yaml
+- runFlow: ../../../subflows/read_position.yaml
+- assertTrue: '${output.position >= 140 && output.position <= 160}'
+- evalScript: '${output.before = output.position}'
+- tapOn: "Play"
+# Lets 3 seconds pass; nothing matches this text.
+- extendedWaitUntil:
+    visible: "(a pause in the test)"
+    timeout: 3000
+    optional: true
+- runFlow: ../../../subflows/pause_player.yaml
+- runFlow: ../../../subflows/read_position.yaml
+- assertTrue: '${output.position > output.before}'
+- tapOn: "Back"
+- runFlow: ../../../subflows/back_to_tabs.yaml

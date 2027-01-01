@@ -1,0 +1,20 @@
+appId: com.vibelabs.vibeplay
+name: "First run - Skip goes to media access when it is missing"
+tags:
+  - functional
+  - regression
+  - negative
+  - onboarding
+---
+- launchApp:
+    clearState: true
+    permissions:
+      all: unset
+- extendedWaitUntil:
+    visible: "Skip"
+    timeout: 15000
+- tapOn: "Skip"
+- assertVisible: "Find your videos"
+- assertVisible: "Not now"
+- assertVisible: "Usage & crash reports"
+- assertVisible: "Privacy policy"

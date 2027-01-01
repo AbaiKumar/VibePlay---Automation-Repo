@@ -1,0 +1,29 @@
+appId: com.vibelabs.vibeplay
+name: "Audio - delete a track from the device"
+tags:
+  - functional
+  - audio
+  - destructive
+  - system-ui
+  - files
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- tapOn: "Audio"
+- extendedWaitUntil:
+    visible: "Tracks"
+    timeout: 15000
+- scrollUntilVisible:
+    element: "Track options for qa_delete_me"
+    direction: DOWN
+- tapOn: "Track options for qa_delete_me"
+- scrollUntilVisible:
+    element: "Delete from device"
+    direction: DOWN
+- tapOn: "Delete from device"
+- extendedWaitUntil:
+    visible: 'Delete from device\?'
+    timeout: 15000
+- tapOn: "Delete"
+- runFlow: ../../../subflows/approve_file_edit.yaml
+- runFlow: ../../../subflows/back_to_tabs.yaml
+- assertNotVisible: "qa_delete_me"

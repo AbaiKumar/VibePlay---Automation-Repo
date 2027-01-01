@@ -1,0 +1,23 @@
+appId: com.vibelabs.vibeplay
+name: "Search - the first recent audio search comes into view"
+tags:
+  - ui
+  - search
+  - audio
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- tapOn: "Audio"
+- extendedWaitUntil:
+    visible: "Tracks"
+    timeout: 15000
+- tapOn: "Search audio tracks and albums"
+- extendedWaitUntil:
+    visible: "Back to Home"
+    timeout: 15000
+- tapOn: "Search audio tracks and albums"
+- inputText: "a"
+- pressKey: Enter
+- extendedWaitUntil:
+    visible: "Recent searches"
+    timeout: 15000
+- assertVisible: "Remove a search"

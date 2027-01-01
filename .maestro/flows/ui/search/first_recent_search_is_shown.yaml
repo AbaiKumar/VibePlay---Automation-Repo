@@ -1,0 +1,30 @@
+appId: com.vibelabs.vibeplay
+name: "Search - the first recent search comes into view"
+tags:
+  - ui
+  - search
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- tapOn: "Search videos and folders"
+- tapOn: "Search videos, folders or playlists"
+- inputText: "a"
+- pressKey: Enter
+- extendedWaitUntil:
+    visible: "Recent searches"
+    timeout: 15000
+- assertVisible: "Remove a search"
+- tapOn: "Remove a search"
+- extendedWaitUntil:
+    notVisible: "Recent searches"
+    timeout: 15000
+# Further down the list as well.
+- hideKeyboard
+- swipe:
+    start: "50%,80%"
+    end: "50%,40%"
+- tapOn:
+    point: "40%,6%"
+- pressKey: Enter
+- extendedWaitUntil:
+    visible: "Remove a search"
+    timeout: 15000

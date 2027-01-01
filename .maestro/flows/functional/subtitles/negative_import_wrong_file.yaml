@@ -1,0 +1,26 @@
+appId: com.vibelabs.vibeplay
+name: "Subtitles - a file of another type is refused"
+tags:
+  - functional
+  - regression
+  - negative
+  - subtitles
+  - player
+  - system-ui
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- runFlow:
+    file: ../../../subflows/open_video.yaml
+    env:
+      QUERY: "QA_Alpha"
+      TITLE: "QA_Alpha_Long"
+- runFlow: ../../../subflows/pause_player.yaml
+- tapOn: "Subtitles"
+- tapOn: "Import subtitle from device"
+- runFlow:
+    file: ../../../subflows/pick_file.yaml
+    env:
+      FILE: "QA_NotSubs.pdf"
+- extendedWaitUntil:
+    visible: "This file can't be used\\..*"
+    timeout: 15000

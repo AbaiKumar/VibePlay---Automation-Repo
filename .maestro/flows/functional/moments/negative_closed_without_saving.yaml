@@ -1,0 +1,28 @@
+appId: com.vibelabs.vibeplay
+name: "Moments - closing the panel without saving keeps nothing"
+tags:
+  - functional
+  - regression
+  - negative
+  - moments
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- runFlow: ../../../subflows/play_to_middle.yaml
+- tapOn: "Save moment"
+- extendedWaitUntil:
+    visible: "Save moment at [0-9:]+"
+    timeout: 15000
+- tapOn: "Describe this moment…"
+- inputText: "Not kept"
+- hideKeyboard
+- runFlow: ../../../subflows/close_menu.yaml
+- runFlow: ../../../subflows/back_to_tabs.yaml
+- tapOn: "Video"
+- scrollUntilVisible:
+    element: "Saved moments"
+    direction: UP
+- tapOn: "Saved moments"
+- extendedWaitUntil:
+    visible: "No saved moments yet"
+    timeout: 15000
+- assertNotVisible: "Not kept"

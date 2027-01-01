@@ -1,0 +1,33 @@
+appId: com.vibelabs.vibeplay
+name: "Player - switch and mix audio tracks"
+tags:
+  - functional
+  - player
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- runFlow:
+    file: ../../../subflows/open_video.yaml
+    env:
+      QUERY: "QA_Echo"
+      TITLE: "QA_Echo_MultiTrack"
+- runFlow: ../../../subflows/pause_player.yaml
+- runFlow: ../../../subflows/open_menu.yaml
+- tapOn: "Audio track"
+- assertVisible: "1 track selected"
+- assertVisible: "English.*"
+- tapOn: "Spanish.*"
+- extendedWaitUntil:
+    visible: "2 tracks selected"
+    timeout: 15000
+- assertVisible: "Multi-track mix"
+- tapOn: "English.*"
+- extendedWaitUntil:
+    visible: "1 track selected"
+    timeout: 15000
+# At least one track stays on.
+- tapOn: "Spanish.*"
+- assertVisible: "1 track selected"
+- tapOn: "Close"
+- tapOn: "Play"
+- runFlow: ../../../subflows/pause_player.yaml
+- assertNotVisible: "This video can't be played"

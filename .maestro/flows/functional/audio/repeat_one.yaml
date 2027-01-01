@@ -1,0 +1,21 @@
+appId: com.vibelabs.vibeplay
+name: "Audio - repeat one plays the same track again"
+tags:
+  - functional
+  - audio
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- runFlow:
+    file: ../../../subflows/open_track.yaml
+    env:
+      TITLE: "QA Lossless"
+- tapOn: "Repeat off"
+- tapOn: "Repeat all"
+- assertVisible: "Repeat this track"
+# Lets 35 seconds pass; nothing matches this text.
+- extendedWaitUntil:
+    visible: "(a pause in the test)"
+    timeout: 35000
+    optional: true
+- assertVisible: "QA Lossless"
+- assertVisible: "Pause"

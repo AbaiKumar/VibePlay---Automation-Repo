@@ -1,0 +1,22 @@
+appId: com.vibelabs.vibeplay
+name: "Browse - opening a folder leaves search history alone"
+tags:
+  - functional
+  - regression
+  - negative
+  - browse
+  - privacy
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- tapOn: "Browse"
+- scrollUntilVisible:
+    element: "Open QA_Clips"
+    direction: DOWN
+- tapOn: "Open QA_Clips"
+- extendedWaitUntil:
+    visible: "QA_Golf_Clip"
+    timeout: 15000
+- runFlow: ../../../subflows/back_to_tabs.yaml
+- tapOn: "Video"
+- tapOn: "Search videos and folders"
+- assertNotVisible: "Remove QA_Clips search"

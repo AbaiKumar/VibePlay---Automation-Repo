@@ -1,0 +1,72 @@
+appId: com.vibelabs.vibeplay
+name: "History - entries, options, removing one and clearing all"
+tags:
+  - functional
+  - history
+  - smoke
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- tapOn: "Watch history"
+- extendedWaitUntil:
+    visible: "Nothing watched yet"
+    timeout: 15000
+- runFlow: ../../../subflows/back_to_tabs.yaml
+- runFlow: ../../../subflows/play_to_middle.yaml
+- runFlow: ../../../subflows/back_to_tabs.yaml
+- runFlow:
+    file: ../../../subflows/open_video.yaml
+    env:
+      QUERY: "QA_Delta"
+      TITLE: "QA_Delta_Portrait"
+- runFlow: ../../../subflows/pause_player.yaml
+- runFlow: ../../../subflows/seek_middle.yaml
+- runFlow: ../../../subflows/back_to_tabs.yaml
+- tapOn: "Video"
+- scrollUntilVisible:
+    element: "Watch history"
+    direction: UP
+- tapOn: "Watch history"
+- extendedWaitUntil:
+    visible: "QA_Alpha_Long"
+    timeout: 15000
+- assertVisible: "Today"
+- assertVisible: "Stopped at .*"
+# The latest is on top.
+- assertVisible:
+    text: "QA_Alpha_Long"
+    below: "QA_Delta_Portrait"
+- tapOn: "History options for QA_Delta_Portrait"
+- tapOn: "File properties"
+- extendedWaitUntil:
+    visible: "Manage file"
+    timeout: 15000
+- back
+- tapOn: "History options for QA_Delta_Portrait"
+- tapOn: "Remove from history"
+- extendedWaitUntil:
+    visible: 'Remove from history\?'
+    timeout: 15000
+- tapOn: "Cancel"
+- assertVisible: "QA_Delta_Portrait"
+- tapOn: "History options for QA_Delta_Portrait"
+- tapOn: "Remove from history"
+- tapOn: "Remove"
+- extendedWaitUntil:
+    notVisible: "QA_Delta_Portrait"
+    timeout: 15000
+- assertVisible: "QA_Alpha_Long"
+- tapOn: "Clear all"
+- extendedWaitUntil:
+    visible: 'Clear watch history\?'
+    timeout: 15000
+- tapOn: "Cancel"
+- assertVisible: "QA_Alpha_Long"
+- tapOn: "Clear all"
+- tapOn:
+    text: "Clear all"
+    rightOf: "Cancel"
+- extendedWaitUntil:
+    visible: "Nothing watched yet"
+    timeout: 15000
+- runFlow: ../../../subflows/back_to_tabs.yaml
+- assertNotVisible: "Continue watching"

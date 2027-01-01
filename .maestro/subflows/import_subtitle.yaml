@@ -1,0 +1,12 @@
+appId: com.vibelabs.vibeplay
+---
+# From Home. Opens QA_Alpha_Long and picks the subtitle FILE for it in Android's file picker.
+- runFlow:
+    file: open_video.yaml
+    env:
+      QUERY: "QA_Alpha"
+      TITLE: "QA_Alpha_Long"
+- runFlow: pause_player.yaml
+- tapOn: "Subtitles"
+- tapOn: "Import subtitle from device"
+- runFlow: pick_file.yaml

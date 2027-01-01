@@ -1,0 +1,21 @@
+appId: com.vibelabs.vibeplay
+name: "Player - turning the screen keeps the video, position and pause"
+tags:
+  - ui
+  - player
+  - orientation
+onFlowComplete:
+  - setOrientation: PORTRAIT
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- runFlow: ../../../subflows/play_to_middle.yaml
+- runFlow: ../../../subflows/read_position.yaml
+- evalScript: '${output.before = output.position}'
+- setOrientation: LANDSCAPE_LEFT
+- runFlow: ../../../subflows/pause_player.yaml
+- runFlow: ../../../subflows/read_position.yaml
+- assertTrue: '${Math.abs(output.position - output.before) <= 3}'
+- assertVisible: "QA_Alpha_Long"
+- setOrientation: PORTRAIT
+- runFlow: ../../../subflows/pause_player.yaml
+- assertVisible: "Playback position"

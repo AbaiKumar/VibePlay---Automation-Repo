@@ -1,0 +1,24 @@
+appId: com.vibelabs.vibeplay
+name: "Audio - the next track starts when one ends, and the last one stops"
+tags:
+  - functional
+  - audio
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- runFlow:
+    file: ../../../subflows/create_audio_playlist.yaml
+    env:
+      NAME: "Short"
+      FIRST: "QA Song Three"
+      SECOND: "QA Song One"
+- tapOn: "Short"
+- tapOn: "Play"
+- extendedWaitUntil:
+    visible: "Collapse player"
+    timeout: 15000
+# Song Three lasts 8 seconds.
+- extendedWaitUntil:
+    notVisible: "QA Song Three"
+    timeout: 25000
+- assertVisible: "QA Song One"
+- assertVisible: "Pause"

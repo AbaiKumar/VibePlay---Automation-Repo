@@ -1,0 +1,27 @@
+appId: com.vibelabs.vibeplay
+name: "Playlists - spaces are not a name"
+tags:
+  - functional
+  - regression
+  - negative
+  - playlists
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- runFlow: ../../../subflows/open_playlists.yaml
+- tapOn: "New playlist"
+- extendedWaitUntil:
+    visible: "Select videos"
+    timeout: 15000
+- tapOn: "Enter a playlist name"
+- inputText: "   "
+- tapOn:
+    text: "Create playlist"
+    index: 1
+- extendedWaitUntil:
+    visible: "Give your playlist a name"
+    timeout: 15000
+- hideKeyboard
+- tapOn: "Close create playlist sheet"
+- extendedWaitUntil:
+    visible: "No playlists yet"
+    timeout: 15000

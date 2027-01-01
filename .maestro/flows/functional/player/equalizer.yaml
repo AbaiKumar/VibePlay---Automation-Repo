@@ -1,0 +1,32 @@
+appId: com.vibelabs.vibeplay
+name: "Player - equalizer presets, or a clear message without one"
+tags:
+  - functional
+  - player
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- runFlow:
+    file: ../../../subflows/open_video.yaml
+    env:
+      QUERY: "QA_Alpha"
+      TITLE: "QA_Alpha_Long"
+- runFlow: ../../../subflows/pause_player.yaml
+- runFlow: ../../../subflows/open_menu.yaml
+- tapOn: "Equalizer"
+- extendedWaitUntil:
+    visible: "Use equalizer|This device has no equalizer for videos"
+    timeout: 15000
+- runFlow:
+    when:
+      visible: "Use equalizer"
+    commands:
+      - tapOn: "Use equalizer"
+      - assertVisible:
+          checked: true
+          containsDescendants:
+            - text: "Use equalizer"
+      - tapOn: "Bass"
+      - tapOn: "Flat"
+      - tapOn: "Use equalizer"
+- tapOn: "Close"
+- assertVisible: "Play"

@@ -1,0 +1,30 @@
+appId: com.vibelabs.vibeplay
+name: "Files - refusing Android's question keeps the video"
+tags:
+  - functional
+  - regression
+  - negative
+  - files
+  - system-ui
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- runFlow:
+    file: ../../../subflows/open_properties.yaml
+    env:
+      QUERY: "QA_Golf"
+      TITLE: "QA_Golf_Clip"
+- tapOn: "Delete from device"
+- tapOn: "Delete"
+- runFlow:
+    when:
+      visible: '.*[Mm]anage media.*|Media management.*'
+    commands:
+      - back
+- extendedWaitUntil:
+    visible: "Deny|Don.t allow"
+    timeout: 15000
+- tapOn: "Deny|Don.t allow"
+- extendedWaitUntil:
+    visible: "File properties"
+    timeout: 15000
+- assertVisible: "QA_Golf_Clip"

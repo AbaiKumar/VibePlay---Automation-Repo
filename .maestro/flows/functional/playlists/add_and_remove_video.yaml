@@ -1,0 +1,60 @@
+appId: com.vibelabs.vibeplay
+name: "Playlists - add from File properties once, then remove"
+tags:
+  - functional
+  - playlists
+  - files
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- runFlow:
+    file: ../../../subflows/open_properties.yaml
+    env:
+      QUERY: "QA_Delta"
+      TITLE: "QA_Delta_Portrait"
+- tapOn: "Add to playlist"
+- extendedWaitUntil:
+    visible: "You don't have any playlists yet\\..*"
+    timeout: 15000
+- back
+- runFlow: ../../../subflows/back_to_tabs.yaml
+- runFlow: ../../../subflows/open_playlists.yaml
+- runFlow:
+    file: ../../../subflows/create_video_playlist.yaml
+    env:
+      NAME: "Mix"
+      VIDEO: "QA_Alpha_Long"
+- tapOn: "Video"
+- runFlow:
+    file: ../../../subflows/open_properties.yaml
+    env:
+      QUERY: "QA_Delta"
+      TITLE: "QA_Delta_Portrait"
+- tapOn: "Add to playlist"
+- tapOn: "Mix"
+- tapOn: "Add to playlist"
+- extendedWaitUntil:
+    visible: "Already added"
+    timeout: 15000
+- back
+- runFlow: ../../../subflows/back_to_tabs.yaml
+- runFlow: ../../../subflows/open_playlists.yaml
+- tapOn: "Mix"
+- extendedWaitUntil:
+    visible: "QA_Delta_Portrait"
+    timeout: 15000
+- tapOn:
+    text: "Remove from playlist"
+    index: 1
+- extendedWaitUntil:
+    visible: 'Remove from playlist\?'
+    timeout: 15000
+- tapOn: "Cancel"
+- assertVisible: "QA_Delta_Portrait"
+- tapOn:
+    text: "Remove from playlist"
+    index: 1
+- tapOn: "Remove"
+- extendedWaitUntil:
+    notVisible: "QA_Delta_Portrait"
+    timeout: 15000
+- assertVisible: "QA_Alpha_Long"

@@ -1,0 +1,14 @@
+appId: com.vibelabs.vibeplay
+---
+# From a tab. Opens the full music player with TITLE, which starts playing.
+- tapOn: "Audio"
+- extendedWaitUntil:
+    visible: "Tracks"
+    timeout: 15000
+- scrollUntilVisible:
+    element: ${TITLE}
+    direction: DOWN
+- tapOn: ${TITLE}
+- extendedWaitUntil:
+    visible: "Collapse player"
+    timeout: 10000

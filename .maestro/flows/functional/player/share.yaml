@@ -1,0 +1,27 @@
+appId: com.vibelabs.vibeplay
+name: "Player - Share opens the system sheet"
+tags:
+  - functional
+  - player
+  - system-ui
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- runFlow:
+    file: ../../../subflows/open_video.yaml
+    env:
+      QUERY: "QA_Alpha"
+      TITLE: "QA_Alpha_Long"
+- runFlow: ../../../subflows/pause_player.yaml
+- runFlow: ../../../subflows/open_menu.yaml
+- scrollUntilVisible:
+    element: "Share"
+    direction: DOWN
+- tapOn: "Share"
+- extendedWaitUntil:
+    visible: ".*(QA_Alpha_Long|Share video|shared from VibePlay).*"
+    timeout: 15000
+- extendedWaitUntil:
+    notVisible: "Player Controls"
+    timeout: 15000
+- back
+- runFlow: ../../../subflows/pause_player.yaml

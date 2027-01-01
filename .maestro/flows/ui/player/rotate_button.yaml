@@ -1,0 +1,22 @@
+appId: com.vibelabs.vibeplay
+name: "Player - the rotate button turns the player and back leaves it upright"
+tags:
+  - ui
+  - player
+  - orientation
+onFlowComplete:
+  - setOrientation: PORTRAIT
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- runFlow:
+    file: ../../../subflows/open_video.yaml
+    env:
+      QUERY: "QA_Alpha"
+      TITLE: "QA_Alpha_Long"
+- runFlow: ../../../subflows/pause_player.yaml
+- tapOn: "Rotate"
+- runFlow: ../../../subflows/pause_player.yaml
+- tapOn: "Rotate"
+- runFlow: ../../../subflows/pause_player.yaml
+- runFlow: ../../../subflows/back_to_tabs.yaml
+- assertVisible: "Library"

@@ -1,0 +1,12 @@
+appId: com.vibelabs.vibeplay
+name: "Home - nothing is offered to resume before a video was played"
+tags:
+  - ui
+  - regression
+  - negative
+  - home
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- assertNotVisible: "Continue watching"
+- assertNotVisible: "Recently played"
+- assertNotVisible: "Resume .*"

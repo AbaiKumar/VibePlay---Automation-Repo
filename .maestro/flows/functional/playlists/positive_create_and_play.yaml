@@ -1,0 +1,53 @@
+appId: com.vibelabs.vibeplay
+name: "Basic - create a playlist and play from it"
+tags:
+  - functional
+  - regression
+  - positive
+  - playlists
+  - basic
+onFlowComplete:
+  - setOrientation: PORTRAIT
+---
+- runFlow: ../../../subflows/launch_in_orientation.yaml
+# Upright, playlists are a tab on the Video screen. Sideways, Home has only the New playlist button.
+- runFlow:
+    when:
+      visible: "Playlists"
+    commands:
+      - tapOn: "Playlists"
+      - extendedWaitUntil:
+          visible: "No playlists yet"
+          timeout: 15000
+- scrollUntilVisible:
+    element: "New playlist"
+    direction: DOWN
+- tapOn: "New playlist"
+- extendedWaitUntil:
+    visible: "Enter a playlist name"
+    timeout: 15000
+- tapOn: "Enter a playlist name"
+- inputText: "Trip"
+- hideKeyboard
+- scrollUntilVisible:
+    element: "QA_Alpha_Long"
+    direction: DOWN
+- tapOn: "QA_Alpha_Long"
+- scrollUntilVisible:
+    element: "Trip"
+    direction: UP
+- tapOn:
+    text: "Create playlist"
+    rightOf: "Trip"
+- scrollUntilVisible:
+    element: "More options for Trip"
+    direction: DOWN
+- tapOn: "Trip"
+- extendedWaitUntil:
+    visible: "QA_Alpha_Long"
+    timeout: 15000
+- tapOn: "QA_Alpha_Long"
+- extendedWaitUntil:
+    notVisible: "More options for Trip"
+    timeout: 15000
+- assertNotVisible: "This video can't be played"

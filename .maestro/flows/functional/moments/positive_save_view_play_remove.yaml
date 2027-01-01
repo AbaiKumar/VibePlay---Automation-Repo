@@ -1,0 +1,60 @@
+appId: com.vibelabs.vibeplay
+name: "Moments - save with a note, list, play from it and remove"
+tags:
+  - functional
+  - regression
+  - positive
+  - moments
+  - smoke
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- runFlow: ../../../subflows/play_to_middle.yaml
+- tapOn: "Save moment"
+- extendedWaitUntil:
+    visible: "Save moment at [0-9:]+"
+    timeout: 15000
+- tapOn: "Describe this moment…"
+- inputText: "Best scene"
+- hideKeyboard
+- scrollUntilVisible:
+    element: "Save moment at [0-9:]+"
+    direction: DOWN
+- tapOn: "Save moment at [0-9:]+"
+- extendedWaitUntil:
+    visible: "Saved to moments"
+    timeout: 15000
+- tapOn: "View all saved"
+- extendedWaitUntil:
+    visible: "Best scene"
+    timeout: 15000
+- runFlow: ../../../subflows/back_to_tabs.yaml
+- tapOn: "Video"
+- scrollUntilVisible:
+    element: "Saved moments"
+    direction: UP
+- tapOn: "Saved moments"
+- extendedWaitUntil:
+    visible: "Best scene"
+    timeout: 15000
+- assertVisible: ".*1 moment.*"
+- tapOn: "Best scene"
+- runFlow: ../../../subflows/pause_player.yaml
+- runFlow: ../../../subflows/read_position.yaml
+- assertTrue: '${output.position >= 135 && output.position <= 175}'
+- runFlow: ../../../subflows/back_to_tabs.yaml
+- tapOn: "Video"
+- scrollUntilVisible:
+    element: "Saved moments"
+    direction: UP
+- tapOn: "Saved moments"
+- tapOn: "Remove moment"
+- extendedWaitUntil:
+    visible: 'Remove this moment\?'
+    timeout: 15000
+- tapOn: "Cancel"
+- assertVisible: "Best scene"
+- tapOn: "Remove moment"
+- tapOn: "Remove"
+- extendedWaitUntil:
+    visible: "No saved moments yet"
+    timeout: 15000

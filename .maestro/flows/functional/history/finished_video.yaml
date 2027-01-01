@@ -1,0 +1,23 @@
+appId: com.vibelabs.vibeplay
+name: "History - a finished video is marked as finished"
+tags:
+  - functional
+  - history
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- runFlow:
+    file: ../../../subflows/open_video.yaml
+    env:
+      QUERY: "QA_Bravo"
+      TITLE: "QA_Bravo_Short"
+- extendedWaitUntil:
+    visible: "Replay"
+    timeout: 15000
+- runFlow: ../../../subflows/back_to_tabs.yaml
+- scrollUntilVisible:
+    element: "Watch history"
+    direction: UP
+- tapOn: "Watch history"
+- extendedWaitUntil:
+    visible: "Finished • .*"
+    timeout: 15000

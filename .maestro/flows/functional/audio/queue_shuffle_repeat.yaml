@@ -1,0 +1,47 @@
+appId: com.vibelabs.vibeplay
+name: "Audio - next, previous, repeat, shuffle and the queue"
+tags:
+  - functional
+  - audio
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- runFlow:
+    file: ../../../subflows/create_audio_playlist.yaml
+    env:
+      NAME: "Pair"
+      FIRST: "QA Song One"
+      SECOND: "QA Song Two"
+- tapOn: "Pair"
+- tapOn: "Play"
+- extendedWaitUntil:
+    visible: "Collapse player"
+    timeout: 15000
+- tapOn: "Pause"
+- assertVisible: "QA Song One"
+- tapOn:
+    text: "Up next"
+    index: 0
+- extendedWaitUntil:
+    visible: "QA Song Two"
+    timeout: 15000
+- back
+- extendedWaitUntil:
+    visible: "Collapse player"
+    timeout: 15000
+- tapOn: "Next track"
+- extendedWaitUntil:
+    notVisible: "QA Song One"
+    timeout: 15000
+- assertVisible: "QA Song Two"
+- tapOn: "Previous track"
+- extendedWaitUntil:
+    visible: "QA Song One"
+    timeout: 15000
+- tapOn: "Repeat off"
+- assertVisible: "Repeat all"
+- tapOn: "Repeat all"
+- assertVisible: "Repeat this track"
+- tapOn: "Repeat this track"
+- assertVisible: "Repeat off"
+- tapOn: "Shuffle"
+- assertVisible: "Collapse player"

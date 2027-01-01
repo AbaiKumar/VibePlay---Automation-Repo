@@ -1,0 +1,23 @@
+appId: com.vibelabs.vibeplay
+name: "Moments - empty list in the app and in the player"
+tags:
+  - ui
+  - moments
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- tapOn: "Saved moments"
+- extendedWaitUntil:
+    visible: "No saved moments yet"
+    timeout: 15000
+- runFlow: ../../../subflows/back_to_tabs.yaml
+- runFlow:
+    file: ../../../subflows/open_video.yaml
+    env:
+      QUERY: "QA_Alpha"
+      TITLE: "QA_Alpha_Long"
+- runFlow: ../../../subflows/pause_player.yaml
+- tapOn: "Save moment"
+- tapOn: "Saved moments|Saved"
+- extendedWaitUntil:
+    visible: "No moments saved in this video yet"
+    timeout: 15000

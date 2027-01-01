@@ -1,0 +1,21 @@
+appId: com.vibelabs.vibeplay
+name: "Home - an unfinished video is offered and resumes"
+tags:
+  - functional
+  - home
+  - smoke
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+# Nothing is offered before anything was played.
+- assertNotVisible: "Continue watching"
+- runFlow: ../../../subflows/play_to_middle.yaml
+- runFlow: ../../../subflows/back_to_tabs.yaml
+- extendedWaitUntil:
+    visible: "Continue watching"
+    timeout: 15000
+- assertVisible: '[0-9:]+ left'
+- assertVisible: "Recently played"
+- tapOn: "Resume QA_Alpha_Long"
+- runFlow: ../../../subflows/pause_player.yaml
+- runFlow: ../../../subflows/read_position.yaml
+- assertTrue: '${output.position >= 120}'

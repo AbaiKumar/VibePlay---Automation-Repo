@@ -1,0 +1,38 @@
+appId: com.vibelabs.vibeplay
+name: "Settings - search history is cleared after asking"
+tags:
+  - functional
+  - settings
+  - search
+  - privacy
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- tapOn: "Settings"
+- scrollUntilVisible:
+    element: "Clear search history"
+    direction: DOWN
+- assertVisible: "No recent searches"
+- tapOn: "Video"
+- tapOn: "Search videos and folders"
+- tapOn: "Search videos, folders or playlists"
+- inputText: "echo"
+- pressKey: Enter
+- runFlow: ../../../subflows/back_to_tabs.yaml
+- tapOn: "Settings"
+- scrollUntilVisible:
+    element: "Clear search history"
+    direction: DOWN
+- assertNotVisible: "No recent searches"
+- tapOn: "Clear search history"
+- extendedWaitUntil:
+    visible: 'Clear search history\?'
+    timeout: 15000
+- tapOn: "Cancel"
+- assertNotVisible: "No recent searches"
+- tapOn: "Clear search history"
+- tapOn:
+    text: "Clear"
+    rightOf: "Cancel"
+- extendedWaitUntil:
+    visible: "No recent searches"
+    timeout: 15000

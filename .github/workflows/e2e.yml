@@ -1,0 +1,222 @@
+name: E2E tests
+# The name typed when starting the run, else the pull request's title, else the tag.
+run-name: ${{ inputs.run_name || github.event.pull_request.title || format('E2E tests - {0}', inputs.tags) }}
+
+# Tests the APK in apk/app.zip, which needs a password: see scripts/protect_apk.py. Nothing is built here.
+# The password is read from the event, never written as an expression, so that it stays out of the logs.
+#
+# Sized for the GitHub Free plan: 20 jobs at once, and for a private repository
+# about 2,000 Linux minutes a month. Public repositories have no minute limit.
+# A pull request is tested on a phone with Android 11, the oldest supported version. When starting a run
+# by hand, choose the Android version and the device. These are the jobs for each version and device:
+#   Pull request, "basic" or "formats": 2 test jobs, portrait and landscape.
+#   "functional" or "regression":       2 test jobs.
+#   Another tag, such as "ui":          1 job. Those flows turn the screen themselves if they need to.
+#   Tag "all":                          separate jobs for ui and functional, which hold every flow (9 if
+#                                       public, 4 if private), plus 1 that runs "basic" in landscape.
+# "All versions" multiplies them by 8, and "Mobile and tablet" by 2. At the end, one job puts the results
+# of all the others in an HTML report: the artifact "e2e-html-report".
+on:
+  pull_request:
+    branches: [main]
+    paths-ignore: ["**.md"]
+  workflow_dispatch:
+    inputs:
+      apk_password:
+        description: "Password of the APK"
+        required: true
+        type: string
+      run_name:
+        description: "Name for this run (optional)"
+        required: false
+        type: string
+      tags:
+        description: "ui, functional, regression, positive, negative, another tag (basic, smoke, player...) or all"
+        default: basic
+      # The same texts are read by scripts/matrix.py.
+      android:
+        description: "Android version"
+        type: choice
+        default: "Android 11 (API 30)"
+        options:
+          - "Android 11 (API 30)"
+          - "Android 12 (API 31)"
+          - "Android 12L (API 32)"
+          - "Android 13 (API 33)"
+          - "Android 14 (API 34)"
+          - "Android 15 (API 35)"
+          - "Android 16 (API 36)"
+          - "Android 17 (API 37)"
+          - "All versions"
+      device:
+        description: "Device"
+        type: choice
+        default: Mobile
+        options:
+          - Mobile
+          - Tablet
+          - "Mobile and tablet"
+
+permissions:
+  contents: read
+
+# A new push to a pull request stops the run it replaces.
+concurrency:
+  group: e2e-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  MAESTRO_VERSION: 2.14.0
+
+jobs:
+  # Lists the test jobs, and downloads Maestro once. The test jobs take it from the cache.
+  setup:
+    name: Shared setup
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      jobs: ${{ steps.jobs.outputs.jobs }}
+    steps:
+      - uses: actions/checkout@v4
+
+      # Here only to stop at once when the password is wrong.
+      - name: Unlock the APK
+        env:
+          # Only for pull requests, which have no form to type the password in.
+          APK_PASSWORD: ${{ secrets.APK_PASSWORD }}
+        run: |
+          python3 -m venv "$RUNNER_TEMP/unlock"
+          "$RUNNER_TEMP/unlock/bin/pip" install --quiet pyzipper==0.4.0
+          "$RUNNER_TEMP/unlock/bin/python" scripts/protect_apk.py decrypt
+
+      - name: List the test jobs
+        id: jobs
+        env:
+          TAGS: ${{ inputs.tags }}
+          ANDROID: ${{ inputs.android }}
+          DEVICE: ${{ inputs.device }}
+          PRIVATE: ${{ github.event.repository.private }}
+        run: |
+          jobs=$(python3 scripts/matrix.py)
+          echo "jobs=$jobs" >> "$GITHUB_OUTPUT"
+
+      - name: Look for Maestro in the cache
+        id: maestro
+        uses: actions/cache@v4
+        with:
+          path: ~/.maestro
+          key: maestro-${{ runner.os }}-${{ env.MAESTRO_VERSION }}
+
+      - name: Install Maestro
+        if: steps.maestro.outputs.cache-hit != 'true'
+        run: |
+          set -o pipefail
+          curl -fsSL https://raw.githubusercontent.com/mobile-dev-inc/maestro/main/scripts/install.sh | bash
+          test -x ~/.maestro/bin/maestro
+
+  # Every job gets a new, empty machine, so the steps that prepare it stay here.
+  maestro:
+    needs: setup
+    name: ${{ matrix.job.tags }} - Android ${{ matrix.job.android }} (API ${{ matrix.job.api }}) ${{ matrix.job.device }} ${{ matrix.job.orientation }} ${{ matrix.job.shard }}
+    runs-on: ubuntu-latest
+    # A stuck emulator must not use up the free minutes.
+    timeout-minutes: ${{ inputs.tags == 'all' && 90 || 45 }}
+    strategy:
+      # One version failing must not stop the others.
+      fail-fast: false
+      matrix:
+        # Made by scripts/matrix.py from the choices above.
+        job: ${{ fromJSON(needs.setup.outputs.jobs) }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Unlock the APK
+        env:
+          # Only for pull requests, which have no form to type the password in.
+          APK_PASSWORD: ${{ secrets.APK_PASSWORD }}
+        run: |
+          python3 -m venv "$RUNNER_TEMP/unlock"
+          "$RUNNER_TEMP/unlock/bin/pip" install --quiet pyzipper==0.4.0
+          "$RUNNER_TEMP/unlock/bin/python" scripts/protect_apk.py decrypt
+
+      # Maestro needs Java.
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Get Maestro from the shared setup
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.maestro
+          key: maestro-${{ runner.os }}-${{ env.MAESTRO_VERSION }}
+          fail-on-cache-miss: true
+
+      - name: Add Maestro to the path
+        run: echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Run Maestro on the emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          TAGS: ${{ matrix.job.tags }}
+          ORIENTATION: ${{ matrix.job.orientation }}
+          SHARD: ${{ matrix.job.shard }}
+          DEVICE_TYPE: ${{ matrix.job.device }}
+        with:
+          api-level: ${{ matrix.job.image }}
+          # Without Google Play: the tests need no account or store.
+          target: google_apis
+          arch: x86_64
+          profile: ${{ matrix.job.profile }}
+          ram-size: 4096M
+          disk-size: 6000M
+          pre-emulator-launch-script: bash scripts/prepare-avd.sh
+          script: bash scripts/run-e2e.sh
+
+      - name: Upload the results for the report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: maestro-${{ matrix.job.id }}
+          path: build/e2e
+          # Private repositories on the Free plan have 500 MB for artifacts.
+          retention-days: 7
+
+  # Also runs when tests failed: that is when the report matters most.
+  report:
+    name: HTML report
+    needs: [setup, maestro]
+    if: always() && needs.setup.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Get the results of every test job
+        # A run in which no job left results still gets a report that says so.
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          pattern: maestro-*
+          path: results
+
+      - name: Make the report
+        env:
+          JOBS: ${{ needs.setup.outputs.jobs }}
+          TITLE: ${{ inputs.run_name || github.event.pull_request.title || 'VibePlay end-to-end tests' }}
+        run: |
+          printf '%s' "$JOBS" > plan.json
+          python3 scripts/make_report.py results --plan plan.json --out build/report --title "$TITLE"
+
+      - name: Upload the HTML report
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-html-report
+          path: build/report
+          retention-days: 30

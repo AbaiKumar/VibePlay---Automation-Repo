@@ -1,0 +1,6 @@
+appId: com.vibelabs.vibeplay
+---
+- runFlow: choose_vibeplay_if_asked.yaml
+- extendedWaitUntil:
+    notVisible: "Open with.*"
+    timeout: 10000

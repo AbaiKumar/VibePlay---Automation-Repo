@@ -1,0 +1,24 @@
+appId: com.vibelabs.vibeplay
+name: "Files - cancelling the deletion keeps the video"
+tags:
+  - functional
+  - regression
+  - negative
+  - files
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- runFlow:
+    file: ../../../subflows/open_properties.yaml
+    env:
+      QUERY: "QA_Golf"
+      TITLE: "QA_Golf_Clip"
+- tapOn: "Delete from device"
+- extendedWaitUntil:
+    visible: 'Delete from device\?'
+    timeout: 15000
+- tapOn: "Cancel"
+- extendedWaitUntil:
+    notVisible: 'Delete from device\?'
+    timeout: 15000
+- assertVisible: "File properties"
+- assertVisible: "QA_Golf_Clip.*"

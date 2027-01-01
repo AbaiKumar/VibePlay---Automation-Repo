@@ -1,0 +1,29 @@
+appId: com.vibelabs.vibeplay
+name: "Player - speed changes and is kept"
+tags:
+  - functional
+  - player
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- runFlow:
+    file: ../../../subflows/open_video.yaml
+    env:
+      QUERY: "QA_Alpha"
+      TITLE: "QA_Alpha_Long"
+- runFlow: ../../../subflows/pause_player.yaml
+- assertVisible: '1\.0×'
+- runFlow: ../../../subflows/open_menu.yaml
+# The first match is the label, the second the slider; a tap sets its middle.
+- tapOn:
+    text: "Speed"
+    index: 1
+- assertVisible: '[2-5]\.[0-9]+×'
+- runFlow: ../../../subflows/back_to_tabs.yaml
+- runFlow: ../../../subflows/restart.yaml
+- runFlow:
+    file: ../../../subflows/open_video.yaml
+    env:
+      QUERY: "QA_Alpha"
+      TITLE: "QA_Alpha_Long"
+- runFlow: ../../../subflows/pause_player.yaml
+- assertVisible: '[2-5]\.[0-9]+×'

@@ -1,0 +1,29 @@
+appId: com.vibelabs.vibeplay
+name: "Audio - play, pause, seek and collapse"
+tags:
+  - functional
+  - audio
+  - smoke
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- runFlow:
+    file: ../../../subflows/open_track.yaml
+    env:
+      TITLE: "QA Song One"
+- assertVisible: "NOW PLAYING"
+- assertVisible: "QA Artist A.*"
+- tapOn: "Pause"
+- assertVisible: "Play"
+- tapOn: "Playback position"
+- assertVisible: '0?1:[0-9]{2}'
+- tapOn: "Play"
+- assertVisible: "Pause"
+- tapOn: "Collapse player"
+- extendedWaitUntil:
+    visible: "Tracks"
+    timeout: 15000
+# The bar stays while moving on.
+- assertVisible: "QA Song One"
+- assertVisible: "Pause"
+- tapOn: "Pause"
+- assertVisible: "Play"

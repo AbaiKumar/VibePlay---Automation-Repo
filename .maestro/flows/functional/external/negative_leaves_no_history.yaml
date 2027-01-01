@@ -1,0 +1,23 @@
+appId: com.vibelabs.vibeplay
+name: "Open with - a video from another app is not added to the history"
+tags:
+  - functional
+  - regression
+  - negative
+  - external
+  - history
+  - privacy
+  - system-ui
+---
+# EXTERNAL_VIDEO_URI is found by the scripts.
+- runFlow: ../../../subflows/launch_ready.yaml
+- stopApp
+- openLink: ${EXTERNAL_VIDEO_URI}
+- runFlow: ../../../subflows/choose_vibeplay.yaml
+- runFlow: ../../../subflows/pause_player.yaml
+- runFlow: ../../../subflows/restart.yaml
+- assertNotVisible: "Continue watching"
+- tapOn: "Watch history"
+- extendedWaitUntil:
+    visible: "Nothing watched yet"
+    timeout: 15000

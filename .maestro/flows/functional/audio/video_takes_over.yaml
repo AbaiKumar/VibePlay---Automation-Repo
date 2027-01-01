@@ -1,0 +1,31 @@
+appId: com.vibelabs.vibeplay
+name: "Audio - starting a video stops the music"
+tags:
+  - functional
+  - audio
+  - player
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- runFlow:
+    file: ../../../subflows/open_track.yaml
+    env:
+      TITLE: "QA Song One"
+- runFlow: ../../../subflows/back_to_tabs.yaml
+- tapOn: "Video"
+- runFlow:
+    file: ../../../subflows/open_video.yaml
+    env:
+      QUERY: "QA_Alpha"
+      TITLE: "QA_Alpha_Long"
+# Lets 2 seconds pass; nothing matches this text.
+- extendedWaitUntil:
+    visible: "(a pause in the test)"
+    timeout: 2000
+    optional: true
+- runFlow: ../../../subflows/pause_player.yaml
+- runFlow: ../../../subflows/back_to_tabs.yaml
+- tapOn: "Audio"
+- extendedWaitUntil:
+    visible: "Tracks"
+    timeout: 15000
+- assertNotVisible: "Pause"

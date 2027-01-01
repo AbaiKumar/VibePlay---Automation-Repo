@@ -1,0 +1,37 @@
+appId: com.vibelabs.vibeplay
+name: "Moments - Settings clears them all after asking"
+tags:
+  - functional
+  - moments
+  - settings
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- runFlow: ../../../subflows/play_to_middle.yaml
+- tapOn: "Save moment"
+- scrollUntilVisible:
+    element: "Save moment at [0-9:]+"
+    direction: DOWN
+- tapOn: "Save moment at [0-9:]+"
+- extendedWaitUntil:
+    visible: "Saved to moments"
+    timeout: 15000
+- runFlow: ../../../subflows/back_to_tabs.yaml
+- tapOn: "Settings"
+- scrollUntilVisible:
+    element: "Clear saved moments"
+    direction: DOWN
+- assertVisible: "1 moment"
+- tapOn:
+    text: "Clear saved moments"
+- extendedWaitUntil:
+    visible: 'Clear saved moments\?'
+    timeout: 15000
+- tapOn: "Cancel"
+- assertVisible: "1 moment"
+- tapOn: "Clear saved moments"
+- tapOn:
+    text: "Clear"
+    rightOf: "Cancel"
+- extendedWaitUntil:
+    visible: "No saved moments yet"
+    timeout: 15000

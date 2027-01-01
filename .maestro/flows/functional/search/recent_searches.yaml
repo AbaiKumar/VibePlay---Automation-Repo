@@ -1,0 +1,41 @@
+appId: com.vibelabs.vibeplay
+name: "Search - recent searches are kept, reused, deduplicated and removed"
+tags:
+  - functional
+  - search
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- tapOn: "Search videos and folders"
+- tapOn: "Search videos, folders or playlists"
+- inputText: "bravo"
+- pressKey: Enter
+- tapOn: "Clear search"
+- tapOn: "Search videos, folders or playlists"
+- inputText: "BRAVO"
+- pressKey: Enter
+- tapOn: "Clear search"
+- assertVisible: "Recent searches"
+# The same word in another case is one entry.
+- assertNotVisible:
+    text: "(?i)Remove bravo search"
+    index: 1
+- tapOn: "Search videos, folders or playlists"
+- inputText: "echo"
+- pressKey: Enter
+- runFlow: ../../../subflows/restart.yaml
+- tapOn: "Search videos and folders"
+- assertVisible: "Remove echo search"
+- tapOn: "echo"
+- assertVisible: "QA_Echo_MultiTrack"
+- tapOn: "Clear search"
+- tapOn: "Remove echo search"
+- assertNotVisible: "Remove echo search"
+- tapOn: "Clear"
+- runFlow:
+    when:
+      visible: 'Clear search history\?'
+    commands:
+      - tapOn:
+          text: "Clear"
+          below: 'Clear search history\?'
+- assertNotVisible: "Recent searches"

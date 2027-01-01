@@ -1,0 +1,28 @@
+appId: com.vibelabs.vibeplay
+name: "Browse - a folder opens with its videos"
+tags:
+  - functional
+  - regression
+  - positive
+  - browse
+  - smoke
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- tapOn: "Browse"
+- extendedWaitUntil:
+    visible: "Folders on this device"
+    timeout: 15000
+- scrollUntilVisible:
+    element: "Open QA_Clips"
+    direction: DOWN
+- assertVisible: "2 videos • Internal storage/Movies.*"
+- tapOn: "Open QA_Clips"
+- extendedWaitUntil:
+    visible: "QA_Golf_Clip"
+    timeout: 15000
+- assertVisible: "QA Foxtrot.*"
+- assertNotVisible: "QA_Alpha_Long"
+- tapOn: "QA_Golf_Clip"
+- runFlow: ../../../subflows/pause_player.yaml
+- runFlow: ../../../subflows/back_to_tabs.yaml
+- assertVisible: "Folders on this device"

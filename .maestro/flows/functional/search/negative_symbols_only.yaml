@@ -1,0 +1,19 @@
+appId: com.vibelabs.vibeplay
+name: "Search - symbols alone are ignored and everything stays listed"
+tags:
+  - functional
+  - regression
+  - negative
+  - search
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- tapOn: "Search videos and folders"
+- tapOn: "Search videos, folders or playlists"
+# The app searches by letters and digits. Characters with a meaning in patterns or SQL do nothing.
+- inputText: "%_'*[("
+- hideKeyboard
+- extendedWaitUntil:
+    visible: 'Videos \([0-9]+\)'
+    timeout: 15000
+- assertNotVisible: "No matches found"
+- assertNotVisible: 'Videos \(0\)'

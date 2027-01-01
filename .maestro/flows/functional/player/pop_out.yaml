@@ -1,0 +1,24 @@
+appId: com.vibelabs.vibeplay
+name: "Player - pop-out keeps the app alive and the video returns"
+tags:
+  - functional
+  - player
+  - background
+  - pop-out
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- runFlow:
+    file: ../../../subflows/open_video.yaml
+    env:
+      QUERY: "QA_Alpha"
+      TITLE: "QA_Alpha_Long"
+- runFlow: ../../../subflows/show_controls.yaml
+- tapOn: "Pop-out"
+- extendedWaitUntil:
+    notVisible: "More controls"
+    timeout: 15000
+- launchApp:
+    stopApp: false
+    permissions: {}
+- runFlow: ../../../subflows/pause_player.yaml
+- assertVisible: "QA_Alpha_Long"

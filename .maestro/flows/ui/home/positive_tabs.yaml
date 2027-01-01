@@ -1,0 +1,43 @@
+appId: com.vibelabs.vibeplay
+name: "Basic - every tab opens"
+tags:
+  - ui
+  - regression
+  - positive
+  - home
+  - basic
+  - smoke
+onFlowComplete:
+  - setOrientation: PORTRAIT
+---
+- runFlow: ../../../subflows/launch_in_orientation.yaml
+- tapOn: "Audio"
+- extendedWaitUntil:
+    visible: "Tracks"
+    timeout: 15000
+- tapOn: "Browse"
+- extendedWaitUntil:
+    visible: "Folders on this device"
+    timeout: 15000
+- tapOn: "Settings"
+- extendedWaitUntil:
+    visible: "Appearance, library and privacy"
+    timeout: 15000
+- tapOn: "Video"
+- extendedWaitUntil:
+    visible: "Search videos and folders"
+    timeout: 15000
+- scrollUntilVisible:
+    element: "Library"
+    direction: DOWN
+# Upright, playlists are a tab of the Video screen.
+- runFlow:
+    when:
+      true: ${typeof ORIENTATION === 'undefined' || ORIENTATION !== 'landscape'}
+    commands:
+      - assertVisible: '[0-9]+ videos? on this device'
+      - runFlow: ../../../subflows/open_playlists.yaml
+      - tapOn: "Videos"
+- scrollUntilVisible:
+    element: "QA_Alpha_Long"
+    direction: DOWN

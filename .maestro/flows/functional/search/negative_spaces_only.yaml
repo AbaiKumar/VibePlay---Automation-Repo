@@ -1,0 +1,17 @@
+appId: com.vibelabs.vibeplay
+name: "Search - spaces alone are not a search and are not remembered"
+tags:
+  - functional
+  - regression
+  - negative
+  - search
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- tapOn: "Search videos and folders"
+- tapOn: "Search videos, folders or playlists"
+- inputText: "   "
+- pressKey: Enter
+- assertNotVisible: "No matches found"
+- assertNotVisible: "Recent searches"
+- tapOn: "Back to Home"
+- assertVisible: "Library"

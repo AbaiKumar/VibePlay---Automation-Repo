@@ -1,0 +1,35 @@
+appId: com.vibelabs.vibeplay
+name: "Audio - a damaged file shows an error and the next track still plays"
+tags:
+  - functional
+  - regression
+  - negative
+  - audio
+---
+# Skipped on phones whose media library does not list the damaged file.
+- runFlow: ../../../subflows/launch_ready.yaml
+- tapOn: "Audio"
+- extendedWaitUntil:
+    visible: "Tracks"
+    timeout: 15000
+- tapOn: "Search audio tracks and albums"
+- extendedWaitUntil:
+    visible: "Back to Home|Back"
+    timeout: 15000
+- tapOn: "Search audio tracks and albums"
+- inputText: "qa_corrupt"
+- pressKey: Enter
+- runFlow:
+    when:
+      visible: "qa_corrupt"
+    commands:
+      - tapOn: "qa_corrupt"
+      - extendedWaitUntil:
+          visible: "This file can't be played"
+          timeout: 15000
+- runFlow: ../../../subflows/back_to_tabs.yaml
+- runFlow:
+    file: ../../../subflows/open_track.yaml
+    env:
+      TITLE: "QA Song One"
+- assertNotVisible: "This file can't be played"

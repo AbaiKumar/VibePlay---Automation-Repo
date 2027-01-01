@@ -1,0 +1,31 @@
+appId: com.vibelabs.vibeplay
+name: "Audio - listening history lists, removes and clears"
+tags:
+  - functional
+  - audio
+  - history
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- runFlow:
+    file: ../../../subflows/open_track.yaml
+    env:
+      TITLE: "QA Song One"
+- tapOn: "Pause"
+- runFlow: ../../../subflows/back_to_tabs.yaml
+- tapOn: "Listening history"
+- extendedWaitUntil:
+    visible: "QA Song One"
+    timeout: 15000
+- tapOn: "Clear all"
+- extendedWaitUntil:
+    visible: 'Clear listening history\?'
+    timeout: 15000
+- tapOn: "Cancel"
+- assertVisible: "QA Song One"
+- tapOn: "Clear all"
+- tapOn:
+    text: "Clear all"
+    rightOf: "Cancel"
+- extendedWaitUntil:
+    visible: "Nothing played yet"
+    timeout: 15000

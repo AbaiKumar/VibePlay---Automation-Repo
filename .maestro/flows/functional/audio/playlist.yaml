@@ -1,0 +1,68 @@
+appId: com.vibelabs.vibeplay
+name: "Audio - create, play, shrink and delete a playlist"
+tags:
+  - functional
+  - audio
+  - playlists
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- tapOn: "Audio"
+- extendedWaitUntil:
+    visible: "Tracks"
+    timeout: 15000
+- tapOn:
+    text: "Playlists"
+    index: 0
+- extendedWaitUntil:
+    visible: "Audio playlists"
+    timeout: 15000
+- tapOn: "New playlist"
+- extendedWaitUntil:
+    visible: "Select tracks"
+    timeout: 15000
+- tapOn:
+    text: "Create playlist"
+- extendedWaitUntil:
+    visible: "Give your playlist a name"
+    timeout: 15000
+- scrollUntilVisible:
+    element: "QA Song Two"
+    direction: DOWN
+- tapOn: "QA Song Two"
+- assertVisible: "1 selected"
+- scrollUntilVisible:
+    element: "Enter a playlist name"
+    direction: UP
+- tapOn: "Enter a playlist name"
+- inputText: "Songs"
+- tapOn:
+    text: "Create playlist"
+    rightOf: "Songs"
+- extendedWaitUntil:
+    visible: "Songs"
+    timeout: 15000
+- tapOn: "Songs"
+- extendedWaitUntil:
+    visible: "QA Song Two"
+    timeout: 15000
+- tapOn: "Remove from playlist"
+- extendedWaitUntil:
+    visible: 'Remove from playlist\?'
+    timeout: 15000
+- tapOn: "Cancel"
+- tapOn: "Play"
+- extendedWaitUntil:
+    visible: "QA Song Two"
+    timeout: 15000
+- runFlow: ../../../subflows/back_to_tabs.yaml
+- tapOn: "Songs"
+- tapOn: "Delete"
+- extendedWaitUntil:
+    visible: 'Delete playlist\?'
+    timeout: 15000
+- tapOn:
+    text: "Delete"
+    rightOf: "Cancel"
+- extendedWaitUntil:
+    visible: "No playlists yet\\..*"
+    timeout: 15000

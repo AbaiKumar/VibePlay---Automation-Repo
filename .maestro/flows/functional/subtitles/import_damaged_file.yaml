@@ -1,0 +1,16 @@
+appId: com.vibelabs.vibeplay
+name: "Subtitles - a subtitle file without captions is refused"
+tags:
+  - functional
+  - subtitles
+  - player
+  - system-ui
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- runFlow:
+    file: ../../../subflows/import_subtitle.yaml
+    env:
+      FILE: "QA_Broken.sub"
+- extendedWaitUntil:
+    visible: "This file can't be used\\..*"
+    timeout: 15000

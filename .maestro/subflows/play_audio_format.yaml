@@ -1,0 +1,18 @@
+appId: com.vibelabs.vibeplay
+---
+# From a tab. Plays the 20-second track TITLE and checks that its time moves on.
+- runFlow: open_track.yaml
+- assertVisible: ${TITLE}
+# Lets 5 seconds pass; nothing matches this text.
+- extendedWaitUntil:
+    visible: "(a pause in the test)"
+    timeout: 5000
+    optional: true
+- assertNotVisible: "This file can't be played"
+- assertVisible: ${TITLE}
+- tapOn: "Pause"
+- extendedWaitUntil:
+    visible: "Play"
+    timeout: 15000
+# Its length, 00:20, does not match.
+- assertVisible: "0?0:(0[3-9]|1[0-9])"

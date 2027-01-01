@@ -1,0 +1,35 @@
+appId: com.vibelabs.vibeplay
+name: "Audio - an album found by one track still lists them all"
+tags:
+  - functional
+  - audio
+  - search
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- tapOn: "Audio"
+- extendedWaitUntil:
+    visible: "Tracks"
+    timeout: 15000
+- tapOn: "Search audio tracks and albums"
+- extendedWaitUntil:
+    visible: "Back to Home"
+    timeout: 15000
+- tapOn: "Search audio tracks and albums"
+- inputText: "QA Song Two"
+- hideKeyboard
+- tapOn: "Albums"
+- extendedWaitUntil:
+    visible: "QA Album Red"
+    timeout: 15000
+- tapOn: "QA Album Red"
+- extendedWaitUntil:
+    visible: "QA Song One"
+    timeout: 15000
+- tapOn: "QA Song One"
+- extendedWaitUntil:
+    visible: "Collapse player"
+    timeout: 15000
+- back
+- extendedWaitUntil:
+    visible: "Back to Home"
+    timeout: 15000

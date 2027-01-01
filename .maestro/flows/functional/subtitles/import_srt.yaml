@@ -1,0 +1,34 @@
+appId: com.vibelabs.vibeplay
+name: "Subtitles - an SRT file from the device is used and remembered"
+tags:
+  - functional
+  - subtitles
+  - player
+  - system-ui
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- runFlow:
+    file: ../../../subflows/open_video.yaml
+    env:
+      QUERY: "QA_Alpha"
+      TITLE: "QA_Alpha_Long"
+- runFlow: ../../../subflows/pause_player.yaml
+- tapOn: "Subtitles"
+- tapOn: "Import subtitle from device"
+- runFlow:
+    file: ../../../subflows/pick_file.yaml
+    env:
+      FILE: "QA_Subs.srt"
+- extendedWaitUntil:
+    visible: 'Subtitles \(CC\)|Play'
+    timeout: 15000
+- runFlow:
+    when:
+      notVisible: 'Subtitles \(CC\)'
+    commands:
+      - tapOn: "Subtitles"
+- assertVisible:
+    checked: true
+    containsDescendants:
+      - text: "Subtitles on or off"
+- assertVisible: ".*QA_Subs.*"

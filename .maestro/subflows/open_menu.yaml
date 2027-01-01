@@ -1,0 +1,5 @@
+appId: com.vibelabs.vibeplay
+---
+- runFlow: show_controls.yaml
+- tapOn: "More controls"
+- assertVisible: "Player Controls"

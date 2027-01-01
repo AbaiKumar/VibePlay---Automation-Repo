@@ -1,0 +1,34 @@
+appId: com.vibelabs.vibeplay
+---
+# From Home. Creates the audio playlist NAME, playing FIRST and then SECOND.
+- tapOn: "Audio"
+- extendedWaitUntil:
+    visible: "Tracks"
+    timeout: 15000
+- tapOn:
+    text: "Playlists"
+    index: 0
+- tapOn: "New playlist"
+- scrollUntilVisible:
+    element: ${FIRST}
+    direction: DOWN
+- tapOn: ${FIRST}
+- scrollUntilVisible:
+    element: "Select tracks"
+    direction: UP
+- scrollUntilVisible:
+    element: ${SECOND}
+    direction: DOWN
+- tapOn: ${SECOND}
+- scrollUntilVisible:
+    element: "Enter a playlist name"
+    direction: UP
+- assertVisible: "2 selected"
+- tapOn: "Enter a playlist name"
+- inputText: ${NAME}
+- tapOn:
+    text: "Create playlist"
+    rightOf: ${NAME}
+- extendedWaitUntil:
+    notVisible: "Select tracks"
+    timeout: 10000

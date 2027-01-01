@@ -1,0 +1,27 @@
+appId: com.vibelabs.vibeplay
+name: "Moments - a note being written survives turning the screen"
+tags:
+  - ui
+  - moments
+  - layout
+  - orientation
+onFlowComplete:
+  - setOrientation: PORTRAIT
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- runFlow: ../../../subflows/play_to_middle.yaml
+- tapOn: "Save moment"
+- extendedWaitUntil:
+    visible: "Save moment at [0-9:]+"
+    timeout: 15000
+- tapOn: "Describe this moment…"
+- inputText: "Kept note"
+- hideKeyboard
+- setOrientation: LANDSCAPE_LEFT
+- scrollUntilVisible:
+    element: "Kept note"
+    direction: DOWN
+- setOrientation: PORTRAIT
+- extendedWaitUntil:
+    visible: "Kept note"
+    timeout: 15000

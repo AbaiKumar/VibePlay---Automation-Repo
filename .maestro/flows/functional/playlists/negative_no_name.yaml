@@ -1,0 +1,24 @@
+appId: com.vibelabs.vibeplay
+name: "Playlists - one without a name is refused"
+tags:
+  - functional
+  - regression
+  - negative
+  - playlists
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- runFlow: ../../../subflows/open_playlists.yaml
+- tapOn: "New playlist"
+- extendedWaitUntil:
+    visible: "Select videos"
+    timeout: 15000
+- tapOn:
+    text: "Create playlist"
+    rightOf: "Enter a playlist name"
+- extendedWaitUntil:
+    visible: "Give your playlist a name"
+    timeout: 15000
+- tapOn: "Close create playlist sheet"
+- extendedWaitUntil:
+    visible: "No playlists yet"
+    timeout: 15000

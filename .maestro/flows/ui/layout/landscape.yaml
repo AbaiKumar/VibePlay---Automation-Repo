@@ -1,0 +1,33 @@
+appId: com.vibelabs.vibeplay
+name: "Layout - every tab works in landscape"
+tags:
+  - ui
+  - layout
+  - orientation
+onFlowComplete:
+  - setOrientation: PORTRAIT
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- setOrientation: LANDSCAPE_LEFT
+- extendedWaitUntil:
+    visible: "Settings"
+    timeout: 15000
+- scrollUntilVisible:
+    element: "Library"
+    direction: DOWN
+- tapOn: "Audio"
+- extendedWaitUntil:
+    visible: "Tracks"
+    timeout: 15000
+- tapOn: "Browse"
+- scrollUntilVisible:
+    element: "Open QA_Clips"
+    direction: DOWN
+- tapOn: "Settings"
+- scrollUntilVisible:
+    element: "Reset settings"
+    direction: DOWN
+- tapOn: "Video"
+- extendedWaitUntil:
+    visible: "Library"
+    timeout: 15000

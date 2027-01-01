@@ -1,0 +1,22 @@
+appId: com.vibelabs.vibeplay
+name: "Search - a name that does not exist finds nothing, and the text can be cleared"
+tags:
+  - functional
+  - regression
+  - negative
+  - search
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- tapOn: "Search videos and folders"
+- tapOn: "Search videos, folders or playlists"
+- inputText: "zzqx-none"
+- extendedWaitUntil:
+    visible: "No matches found"
+    timeout: 15000
+- tapOn: "Clear search"
+- extendedWaitUntil:
+    notVisible: "No matches found"
+    timeout: 15000
+- assertVisible: "Search videos, folders or playlists"
+- tapOn: "Back to Home"
+- assertVisible: "Library"

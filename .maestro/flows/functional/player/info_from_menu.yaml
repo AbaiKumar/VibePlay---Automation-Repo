@@ -1,0 +1,27 @@
+appId: com.vibelabs.vibeplay
+name: "Player - Info opens the file's properties and comes back"
+tags:
+  - functional
+  - player
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- runFlow:
+    file: ../../../subflows/open_video.yaml
+    env:
+      QUERY: "QA_Alpha"
+      TITLE: "QA_Alpha_Long"
+- runFlow: ../../../subflows/pause_player.yaml
+- runFlow: ../../../subflows/open_menu.yaml
+- scrollUntilVisible:
+    element: "Info"
+    direction: DOWN
+- tapOn: "Info"
+- extendedWaitUntil:
+    visible: "File properties"
+    timeout: 15000
+- scrollUntilVisible:
+    element: "00:05:00"
+    direction: DOWN
+- back
+- runFlow: ../../../subflows/pause_player.yaml
+- assertVisible: "QA_Alpha_Long"

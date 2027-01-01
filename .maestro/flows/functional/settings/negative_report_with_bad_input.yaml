@@ -1,0 +1,47 @@
+appId: com.vibelabs.vibeplay
+name: "Settings - a problem report is checked before it is sent"
+tags:
+  - functional
+  - regression
+  - negative
+  - settings
+---
+# Never sends a report: every attempt here is refused by the form.
+- runFlow: ../../../subflows/launch_ready.yaml
+- tapOn: "Settings"
+- scrollUntilVisible:
+    element: "Report a problem"
+    direction: DOWN
+- tapOn: "Report a problem"
+- extendedWaitUntil:
+    visible: "Describe the problem"
+    timeout: 15000
+- tapOn: "Audio playback"
+- scrollUntilVisible:
+    element: "Send report"
+    direction: DOWN
+- tapOn: "Send report"
+- extendedWaitUntil:
+    visible: "Write at least 10 characters"
+    timeout: 15000
+- tapOn: "Describe the problem"
+- inputText: "Too short"
+- hideKeyboard
+- scrollUntilVisible:
+    element: "Send report"
+    direction: DOWN
+- tapOn: "Send report"
+- assertVisible: "Write at least 10 characters"
+- tapOn: "Describe the problem"
+- inputText: " but longer now"
+- hideKeyboard
+- tapOn: "Email \\(optional, for a reply\\)"
+- inputText: "not-an-address"
+- hideKeyboard
+- scrollUntilVisible:
+    element: "Send report"
+    direction: DOWN
+- tapOn: "Send report"
+- extendedWaitUntil:
+    visible: "Enter a valid email address"
+    timeout: 15000

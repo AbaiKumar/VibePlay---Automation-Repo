@@ -1,0 +1,24 @@
+appId: com.vibelabs.vibeplay
+name: "First run - leaving halfway starts it again next time"
+tags:
+  - functional
+  - regression
+  - negative
+  - onboarding
+---
+- launchApp:
+    clearState: true
+    permissions:
+      all: unset
+- extendedWaitUntil:
+    visible: "Get started"
+    timeout: 15000
+- tapOn: "Get started"
+- assertVisible: "More than just play"
+- stopApp
+- launchApp:
+    stopApp: true
+    permissions: {}
+- extendedWaitUntil:
+    visible: "More than just play|Welcome to VibePlay"
+    timeout: 15000

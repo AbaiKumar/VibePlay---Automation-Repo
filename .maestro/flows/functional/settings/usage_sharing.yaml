@@ -1,0 +1,35 @@
+appId: com.vibelabs.vibeplay
+name: "Settings - usage sharing is off until chosen, and is kept"
+tags:
+  - functional
+  - settings
+  - privacy
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- tapOn: "Settings"
+- scrollUntilVisible:
+    element: "Share usage and crash data"
+    direction: DOWN
+- assertVisible:
+    checked: false
+    containsDescendants:
+      - text: "Share usage and crash data"
+- tapOn: "Share usage and crash data"
+- assertVisible:
+    checked: true
+    containsDescendants:
+      - text: "Share usage and crash data"
+- runFlow: ../../../subflows/restart.yaml
+- tapOn: "Settings"
+- scrollUntilVisible:
+    element: "Share usage and crash data"
+    direction: DOWN
+- assertVisible:
+    checked: true
+    containsDescendants:
+      - text: "Share usage and crash data"
+- tapOn: "Share usage and crash data"
+- assertVisible:
+    checked: false
+    containsDescendants:
+      - text: "Share usage and crash data"

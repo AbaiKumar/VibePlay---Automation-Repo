@@ -1,0 +1,23 @@
+appId: com.vibelabs.vibeplay
+name: "Subtitles - a video without any says so"
+tags:
+  - functional
+  - regression
+  - negative
+  - subtitles
+  - player
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- runFlow:
+    file: ../../../subflows/open_video.yaml
+    env:
+      QUERY: "QA_Alpha"
+      TITLE: "QA_Alpha_Long"
+- runFlow: ../../../subflows/pause_player.yaml
+- tapOn: "Subtitles"
+- extendedWaitUntil:
+    visible: "None in this video|This video has no built-in subtitles"
+    timeout: 15000
+- assertVisible: "Import subtitle from device"
+- tapOn: "Close"
+- assertVisible: "Play"

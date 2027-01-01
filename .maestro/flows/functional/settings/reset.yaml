@@ -1,0 +1,52 @@
+appId: com.vibelabs.vibeplay
+name: "Settings - reset goes back to defaults and keeps playlists"
+tags:
+  - functional
+  - settings
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- runFlow: ../../../subflows/open_playlists.yaml
+- runFlow:
+    file: ../../../subflows/create_video_playlist.yaml
+    env:
+      NAME: "Stays"
+      VIDEO: "QA_Alpha_Long"
+- tapOn: "Video"
+- runFlow: ../../../subflows/play_to_middle.yaml
+- runFlow: ../../../subflows/back_to_tabs.yaml
+- tapOn: "Settings"
+- tapOn: "Theme"
+- tapOn: "Light"
+- extendedWaitUntil:
+    visible: "Warm light"
+    timeout: 15000
+- scrollUntilVisible:
+    element: "Pause history"
+    direction: DOWN
+- tapOn: "Pause history"
+- scrollUntilVisible:
+    element: "Reset settings"
+    direction: DOWN
+- tapOn: "Reset settings"
+- extendedWaitUntil:
+    visible: 'Reset settings\?'
+    timeout: 15000
+- tapOn: "Cancel"
+- tapOn: "Reset settings"
+- tapOn:
+    text: "Reset"
+    rightOf: "Cancel"
+- scrollUntilVisible:
+    element: "Warm dark"
+    direction: UP
+- scrollUntilVisible:
+    element: "Pause history"
+    direction: DOWN
+- assertVisible:
+    checked: false
+    containsDescendants:
+      - text: "Pause history"
+- runFlow: ../../../subflows/open_playlists.yaml
+- assertVisible: "More options for Stays"
+- tapOn: "Video"
+- assertNotVisible: "Continue watching"

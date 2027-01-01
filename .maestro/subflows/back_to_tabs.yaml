@@ -1,0 +1,10 @@
+appId: com.vibelabs.vibeplay
+---
+# Leaves detail screens and players until the bottom bar is there again.
+- repeat:
+    times: 6
+    while:
+      notVisible: "Settings"
+    commands:
+      - back
+- assertVisible: "Settings"

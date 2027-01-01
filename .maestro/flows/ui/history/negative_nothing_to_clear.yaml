@@ -1,0 +1,25 @@
+appId: com.vibelabs.vibeplay
+name: "History - an empty history says so and offers nothing to clear"
+tags:
+  - ui
+  - regression
+  - negative
+  - history
+  - audio
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- tapOn: "Watch history"
+- extendedWaitUntil:
+    visible: "Nothing watched yet"
+    timeout: 15000
+- assertNotVisible: "Clear all"
+- runFlow: ../../../subflows/back_to_tabs.yaml
+- tapOn: "Audio"
+- extendedWaitUntil:
+    visible: "Tracks"
+    timeout: 15000
+- tapOn: "Listening history"
+- extendedWaitUntil:
+    visible: "Nothing played yet"
+    timeout: 15000
+- assertNotVisible: "Clear all"

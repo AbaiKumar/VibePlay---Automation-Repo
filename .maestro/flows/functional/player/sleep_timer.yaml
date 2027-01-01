@@ -1,0 +1,34 @@
+appId: com.vibelabs.vibeplay
+name: "Player - the sleep timer can be set and cancelled"
+tags:
+  - functional
+  - player
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- runFlow:
+    file: ../../../subflows/open_video.yaml
+    env:
+      QUERY: "QA_Alpha"
+      TITLE: "QA_Alpha_Long"
+- runFlow: ../../../subflows/pause_player.yaml
+- runFlow: ../../../subflows/open_menu.yaml
+- scrollUntilVisible:
+    element: "Timer"
+    direction: DOWN
+- tapOn: "Timer"
+- assertVisible: '15 min'
+- assertVisible: '60 min'
+- tapOn: '15 min'
+- runFlow: ../../../subflows/close_menu.yaml
+- runFlow: ../../../subflows/open_menu.yaml
+- scrollUntilVisible:
+    element: "15 min"
+    direction: DOWN
+- tapOn: "15 min"
+- tapOn: "Off"
+- runFlow: ../../../subflows/close_menu.yaml
+- runFlow: ../../../subflows/open_menu.yaml
+- scrollUntilVisible:
+    element: "Timer"
+    direction: DOWN
+- assertNotVisible: "15 min"

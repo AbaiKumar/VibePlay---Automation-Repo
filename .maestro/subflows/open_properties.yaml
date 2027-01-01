@@ -1,0 +1,9 @@
+appId: com.vibelabs.vibeplay
+---
+# From Home. TITLE is the exact title of the video.
+- tapOn: "Search videos and folders"
+- tapOn: "Search videos, folders or playlists"
+- inputText: ${QUERY}
+- pressKey: Enter
+- tapOn: "File actions for ${TITLE}"
+- assertVisible: "File properties"

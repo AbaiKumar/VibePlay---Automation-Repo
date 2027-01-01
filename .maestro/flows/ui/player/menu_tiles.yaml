@@ -1,0 +1,27 @@
+appId: com.vibelabs.vibeplay
+name: "Player - night, mirror and the guide"
+tags:
+  - ui
+  - player
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- runFlow:
+    file: ../../../subflows/open_video.yaml
+    env:
+      QUERY: "QA_Alpha"
+      TITLE: "QA_Alpha_Long"
+- runFlow: ../../../subflows/pause_player.yaml
+- runFlow: ../../../subflows/open_menu.yaml
+- scrollUntilVisible:
+    element: "Night|Night mode"
+    direction: DOWN
+- tapOn: "Night|Night mode"
+- tapOn: "Mirror|Mirror mode"
+- tapOn: "Night|Night mode"
+- tapOn: "Mirror|Mirror mode"
+- tapOn: "Tutorial"
+- assertVisible: "How to control"
+- tapOn: "Got it"
+- assertNotVisible: "Got it"
+- runFlow: ../../../subflows/pause_player.yaml
+- assertVisible: "Play"

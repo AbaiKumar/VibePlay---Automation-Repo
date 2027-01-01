@@ -1,0 +1,41 @@
+appId: com.vibelabs.vibeplay
+name: "Settings - change the language, keep it, change it back"
+tags:
+  - functional
+  - settings
+  - smoke
+  - localization
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- tapOn: "Settings"
+- tapOn: "Language"
+- extendedWaitUntil:
+    visible: "App language"
+    timeout: 15000
+- tapOn: "Search languages…"
+- inputText: "zzqx"
+- extendedWaitUntil:
+    visible: "No matching languages"
+    timeout: 15000
+- tapOn: "Clear language search"
+- tapOn: "Search languages…"
+- inputText: "Spanish"
+- tapOn: "Español"
+- extendedWaitUntil:
+    visible: "Ajustes"
+    timeout: 15000
+- assertVisible: "Explorar"
+- stopApp
+- launchApp:
+    stopApp: true
+    permissions: {}
+- extendedWaitUntil:
+    visible: "Ajustes"
+    timeout: 15000
+- tapOn: "Ajustes"
+- tapOn: "Español"
+- tapOn: "English"
+- extendedWaitUntil:
+    visible: "Settings"
+    timeout: 15000
+- assertVisible: "Language"

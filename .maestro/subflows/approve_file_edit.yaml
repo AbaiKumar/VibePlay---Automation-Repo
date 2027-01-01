@@ -1,0 +1,17 @@
+appId: com.vibelabs.vibeplay
+---
+# Android may first offer media management (declined with back), then asks about the one file.
+# That offer exists from Android 12. The script passes ANDROID_SDK.
+- runFlow:
+    when:
+      true: ${typeof ANDROID_SDK === 'undefined' || Number(ANDROID_SDK) >= 31}
+    commands:
+      - runFlow:
+          when:
+            visible: '.*[Mm]anage media.*|Media management.*'
+          commands:
+            - back
+- extendedWaitUntil:
+    visible: "(?i)Allow"
+    timeout: 10000
+- tapOn: "(?i)Allow"

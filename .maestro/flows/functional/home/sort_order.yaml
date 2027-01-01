@@ -1,0 +1,44 @@
+appId: com.vibelabs.vibeplay
+name: "Home - sort cycles, orders the list and is kept"
+tags:
+  - functional
+  - home
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- tapOn: "List view"
+- tapOn: "Recent"
+- assertVisible: "Title"
+- scrollUntilVisible:
+    element: "QA_Delta_Portrait"
+    direction: DOWN
+- assertVisible:
+    text: "QA_Delta_Portrait"
+    below: "QA_Charlie_Silent_HD"
+- scrollUntilVisible:
+    element: "Title"
+    direction: UP
+- tapOn: "Title"
+- assertVisible: "Duration"
+# Longest first: Echo is 2:00, Delta 1:30.
+- scrollUntilVisible:
+    element: "QA_Delta_Portrait"
+    direction: DOWN
+- assertVisible:
+    text: "QA_Delta_Portrait"
+    below: "QA_Echo_MultiTrack"
+- scrollUntilVisible:
+    element: "Duration"
+    direction: UP
+- tapOn: "Duration"
+- assertVisible: "Size"
+# Largest first, and the HD file is larger than the much longer Alpha.
+- scrollUntilVisible:
+    element: "QA_Alpha_Long"
+    direction: DOWN
+- assertVisible:
+    text: "QA_Alpha_Long"
+    below: "QA_Charlie_Silent_HD"
+- runFlow: ../../../subflows/restart.yaml
+- assertVisible: "Size"
+- tapOn: "Size"
+- assertVisible: "Recent"

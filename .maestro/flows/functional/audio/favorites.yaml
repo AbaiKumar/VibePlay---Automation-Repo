@@ -1,0 +1,34 @@
+appId: com.vibelabs.vibeplay
+name: "Audio - favourites are kept and removed"
+tags:
+  - functional
+  - audio
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- tapOn: "Audio"
+- extendedWaitUntil:
+    visible: "Tracks"
+    timeout: 15000
+- scrollUntilVisible:
+    element: "Track options for QA Song Two"
+    direction: DOWN
+- tapOn: "Track options for QA Song Two"
+- extendedWaitUntil:
+    visible: "Add to favorites"
+    timeout: 15000
+- tapOn: "Add to favorites"
+- assertVisible: "Remove from favorites"
+- runFlow: ../../../subflows/back_to_tabs.yaml
+- runFlow: ../../../subflows/restart.yaml
+- tapOn: "Audio"
+- tapOn: "Favorites"
+- extendedWaitUntil:
+    visible: "QA Song Two"
+    timeout: 15000
+- assertNotVisible: "QA Song One"
+- tapOn: "Track options for QA Song Two"
+- tapOn: "Remove from favorites"
+- runFlow: ../../../subflows/back_to_tabs.yaml
+- extendedWaitUntil:
+    visible: "Nothing matches"
+    timeout: 15000

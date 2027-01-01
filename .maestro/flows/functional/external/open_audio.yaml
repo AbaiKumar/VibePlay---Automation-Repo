@@ -1,0 +1,18 @@
+appId: com.vibelabs.vibeplay
+name: "Open with - a song from another app plays"
+tags:
+  - functional
+  - external
+  - system-ui
+  - audio
+---
+# EXTERNAL_AUDIO_URI is found by scripts/run-e2e.ps1.
+- runFlow: ../../../subflows/launch_ready.yaml
+- stopApp
+- openLink: ${EXTERNAL_AUDIO_URI}
+- runFlow: ../../../subflows/choose_vibeplay.yaml
+- extendedWaitUntil:
+    visible: "Pause|Play"
+    timeout: 15000
+- assertVisible: "QA Song Two.*|qa_song_two.*"
+- assertNotVisible: "This (file|video) can't be played"

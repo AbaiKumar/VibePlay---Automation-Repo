@@ -1,0 +1,28 @@
+appId: com.vibelabs.vibeplay
+name: "Player - brightness, volume and hold gestures leave playback intact"
+tags:
+  - functional
+  - player
+  - gestures
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- runFlow: ../../../subflows/play_to_middle.yaml
+- tapOn: "Play"
+- swipe:
+    start: "20%,70%"
+    end: "20%,40%"
+- swipe:
+    start: "20%,40%"
+    end: "20%,70%"
+- swipe:
+    start: "80%,70%"
+    end: "80%,40%"
+- swipe:
+    start: "80%,40%"
+    end: "80%,70%"
+- longPressOn:
+    point: "50%,35%"
+- runFlow: ../../../subflows/pause_player.yaml
+# 2x lasts only while the finger is down.
+- assertVisible: '1\.0×'
+- assertVisible: "QA_Alpha_Long"

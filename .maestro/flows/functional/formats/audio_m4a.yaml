@@ -1,0 +1,14 @@
+appId: com.vibelabs.vibeplay
+name: "Formats - M4A with AAC plays as music"
+tags:
+  - functional
+  - formats
+  - audio
+onFlowComplete:
+  - setOrientation: PORTRAIT
+---
+- runFlow: ../../../subflows/launch_in_orientation.yaml
+- runFlow:
+    file: ../../../subflows/play_audio_format.yaml
+    env:
+      TITLE: "QA_Audio_M4A"

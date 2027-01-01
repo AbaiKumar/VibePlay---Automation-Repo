@@ -1,0 +1,18 @@
+appId: com.vibelabs.vibeplay
+name: "Player - leaving the app and coming back keeps the place"
+tags:
+  - functional
+  - player
+  - background
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- runFlow: ../../../subflows/play_to_middle.yaml
+- runFlow: ../../../subflows/read_position.yaml
+- evalScript: '${output.before = output.position}'
+- pressKey: Home
+- launchApp:
+    stopApp: false
+    permissions: {}
+- runFlow: ../../../subflows/pause_player.yaml
+- runFlow: ../../../subflows/read_position.yaml
+- assertTrue: '${Math.abs(output.position - output.before) <= 3}'

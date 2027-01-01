@@ -1,0 +1,14 @@
+appId: com.vibelabs.vibeplay
+name: "Formats - 3GP with H.263 and AMR plays to the end"
+tags:
+  - functional
+  - basic
+  - formats
+onFlowComplete:
+  - setOrientation: PORTRAIT
+---
+- runFlow: ../../../subflows/launch_in_orientation.yaml
+- runFlow:
+    file: ../../../subflows/play_format.yaml
+    env:
+      TITLE: "QA_Format_3GP_H263"

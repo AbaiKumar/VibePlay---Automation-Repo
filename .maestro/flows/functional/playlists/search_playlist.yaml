@@ -1,0 +1,29 @@
+appId: com.vibelabs.vibeplay
+name: "Playlists - search finds one by name"
+tags:
+  - functional
+  - playlists
+  - search
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- runFlow: ../../../subflows/open_playlists.yaml
+- runFlow:
+    file: ../../../subflows/create_video_playlist.yaml
+    env:
+      NAME: "Roadtrip"
+      VIDEO: "QA_Alpha_Long"
+- tapOn: "Video"
+- tapOn: "Search videos and folders"
+- tapOn: "Search videos, folders or playlists"
+- inputText: "roadt"
+- extendedWaitUntil:
+    visible: 'Playlists \(1\)'
+    timeout: 15000
+- tapOn: 'Playlists \(1\)'
+- assertVisible: "Roadtrip"
+- tapOn: "Clear search"
+- tapOn: "Search videos, folders or playlists"
+- inputText: "zzqx"
+- extendedWaitUntil:
+    visible: "No matching playlists|No matches found"
+    timeout: 15000

@@ -1,0 +1,28 @@
+appId: com.vibelabs.vibeplay
+name: "Basic - part of a name finds only that video"
+tags:
+  - functional
+  - regression
+  - positive
+  - search
+  - basic
+  - smoke
+onFlowComplete:
+  - setOrientation: PORTRAIT
+---
+- runFlow: ../../../subflows/launch_in_orientation.yaml
+- tapOn: "Search videos and folders"
+- tapOn: "Search videos, folders or playlists"
+- inputText: "alpha"
+- hideKeyboard
+- runFlow:
+    when:
+      true: ${typeof ORIENTATION === 'undefined' || ORIENTATION !== 'landscape'}
+    commands:
+      - assertVisible: 'Videos \(1\)'
+- scrollUntilVisible:
+    element: "QA_Alpha_Long"
+    direction: DOWN
+- assertNotVisible: "QA_Bravo_Short"
+- tapOn: "QA_Alpha_Long"
+- runFlow: ../../../subflows/pause_player.yaml

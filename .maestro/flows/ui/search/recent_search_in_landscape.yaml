@@ -1,0 +1,28 @@
+appId: com.vibelabs.vibeplay
+name: "Search - recent searches and folders in landscape"
+tags:
+  - ui
+  - search
+  - layout
+  - orientation
+onFlowComplete:
+  - setOrientation: PORTRAIT
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- setOrientation: LANDSCAPE_LEFT
+- tapOn: "Search videos and folders"
+- tapOn: "Search videos, folders or playlists"
+- inputText: "golf"
+- pressKey: Enter
+- extendedWaitUntil:
+    visible: "Recent searches"
+    timeout: 15000
+- assertVisible: "Remove golf search"
+- scrollUntilVisible:
+    element: "QA_Golf_Clip"
+    direction: DOWN
+- setOrientation: PORTRAIT
+- extendedWaitUntil:
+    visible: "Remove golf search"
+    timeout: 15000
+- assertVisible: "QA_Golf_Clip"

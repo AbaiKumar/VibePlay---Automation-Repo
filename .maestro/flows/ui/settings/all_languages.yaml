@@ -1,0 +1,51 @@
+appId: com.vibelabs.vibeplay
+name: "Settings - every language shows its own menu"
+tags:
+  - ui
+  - settings
+  - localization
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- tapOn: "Settings"
+- runFlow:
+    file: ../../../subflows/change_language.yaml
+    env:
+      FROM: "English"
+      TO: "Deutsch"
+      SETTINGS: "Einstellungen"
+- runFlow:
+    file: ../../../subflows/change_language.yaml
+    env:
+      FROM: "Deutsch"
+      TO: "Français"
+      SETTINGS: "Paramètres"
+- runFlow:
+    file: ../../../subflows/change_language.yaml
+    env:
+      FROM: "Français"
+      TO: "Português.*"
+      SETTINGS: "Configurações"
+- runFlow:
+    file: ../../../subflows/change_language.yaml
+    env:
+      FROM: "Português.*"
+      TO: "Bahasa Indonesia"
+      SETTINGS: "Setelan"
+- runFlow:
+    file: ../../../subflows/change_language.yaml
+    env:
+      FROM: "Bahasa Indonesia"
+      TO: "日本語"
+      SETTINGS: "設定"
+- runFlow:
+    file: ../../../subflows/change_language.yaml
+    env:
+      FROM: "日本語"
+      TO: "हिन्दी"
+      SETTINGS: "सेटिंग"
+- runFlow:
+    file: ../../../subflows/change_language.yaml
+    env:
+      FROM: "हिन्दी"
+      TO: "English"
+      SETTINGS: "Settings"

@@ -1,0 +1,22 @@
+appId: com.vibelabs.vibeplay
+name: "Player - skipping back at the start stays at zero"
+tags:
+  - functional
+  - regression
+  - negative
+  - player
+  - gestures
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- runFlow:
+    file: ../../../subflows/open_video.yaml
+    env:
+      QUERY: "QA_Alpha"
+      TITLE: "QA_Alpha_Long"
+- runFlow: ../../../subflows/pause_player.yaml
+- doubleTapOn:
+    point: "15%,35%"
+- runFlow: ../../../subflows/pause_player.yaml
+- runFlow: ../../../subflows/read_position.yaml
+- assertTrue: '${output.position >= 0 && output.position <= 8}'
+- assertNotVisible: "This video can't be played"

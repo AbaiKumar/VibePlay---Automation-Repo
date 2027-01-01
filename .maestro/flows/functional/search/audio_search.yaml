@@ -1,0 +1,34 @@
+appId: com.vibelabs.vibeplay
+name: "Search - the Audio tab searches tracks and albums"
+tags:
+  - functional
+  - search
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- tapOn: "Audio"
+- extendedWaitUntil:
+    visible: "Tracks"
+    timeout: 15000
+- tapOn: "Search audio tracks and albums"
+- extendedWaitUntil:
+    visible: "Back to Home|Back"
+    timeout: 15000
+- tapOn: "Search audio tracks and albums"
+- inputText: "QA Song"
+- assertVisible: "QA Song One"
+- assertVisible: "QA Song Two"
+- assertNotVisible: "QA_Alpha_Long"
+- tapOn: "Clear search"
+- tapOn: "Search audio tracks and albums"
+- inputText: "Album Red"
+- pressKey: Enter
+- tapOn: 'Albums( \([0-9]+\))?'
+- extendedWaitUntil:
+    visible: "QA Album Red"
+    timeout: 15000
+- tapOn: "Clear search"
+- tapOn: "Search audio tracks and albums"
+- inputText: "zzqx-none"
+- extendedWaitUntil:
+    visible: "No matches found|Nothing matches"
+    timeout: 15000

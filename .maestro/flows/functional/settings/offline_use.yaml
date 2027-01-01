@@ -1,0 +1,26 @@
+appId: com.vibelabs.vibeplay
+name: "Settings - the whole app works without a connection"
+tags:
+  - functional
+  - settings
+  - smoke
+  - network
+onFlowComplete:
+  - setAirplaneMode: disabled
+---
+- setAirplaneMode: enabled
+- runFlow: ../../../subflows/launch_ready.yaml
+- scrollUntilVisible:
+    element: "QA_Alpha_Long"
+    direction: DOWN
+- scrollUntilVisible:
+    element: "Search videos and folders"
+    direction: UP
+- runFlow: ../../../subflows/play_to_middle.yaml
+- assertNotVisible: "This video can't be played"
+- runFlow: ../../../subflows/back_to_tabs.yaml
+- runFlow:
+    file: ../../../subflows/open_track.yaml
+    env:
+      TITLE: "QA Song One"
+- assertVisible: "Pause"

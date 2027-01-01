@@ -1,0 +1,31 @@
+appId: com.vibelabs.vibeplay
+name: "History - empty and filled, upright and sideways"
+tags:
+  - ui
+  - history
+  - orientation
+onFlowComplete:
+  - setOrientation: PORTRAIT
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- tapOn: "Watch history"
+- extendedWaitUntil:
+    visible: "Nothing watched yet"
+    timeout: 15000
+- assertVisible: "Videos you play will show up here\\."
+- runFlow: ../../../subflows/back_to_tabs.yaml
+- runFlow: ../../../subflows/play_to_middle.yaml
+- runFlow: ../../../subflows/back_to_tabs.yaml
+- scrollUntilVisible:
+    element: "Watch history"
+    direction: UP
+- tapOn: "Watch history"
+- extendedWaitUntil:
+    visible: "Today"
+    timeout: 15000
+- assertVisible: "History options for QA_Alpha_Long"
+- assertVisible: "Clear all"
+- setOrientation: LANDSCAPE_LEFT
+- scrollUntilVisible:
+    element: "History options for QA_Alpha_Long"
+    direction: DOWN

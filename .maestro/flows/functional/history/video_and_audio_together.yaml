@@ -1,0 +1,41 @@
+appId: com.vibelabs.vibeplay
+name: "History - the Settings history shows both and filters"
+tags:
+  - functional
+  - history
+  - audio
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- runFlow: ../../../subflows/play_to_middle.yaml
+- runFlow: ../../../subflows/back_to_tabs.yaml
+- runFlow:
+    file: ../../../subflows/open_track.yaml
+    env:
+      TITLE: "QA Song One"
+- runFlow: ../../../subflows/back_to_tabs.yaml
+- tapOn: "Settings"
+- scrollUntilVisible:
+    element: "Watch history"
+    direction: DOWN
+- tapOn: "Watch history"
+- extendedWaitUntil:
+    visible: "QA_Alpha_Long"
+    timeout: 15000
+- assertVisible: "QA Song One"
+- tapOn: "Audio"
+- assertVisible: "QA Song One"
+- assertNotVisible: "QA_Alpha_Long"
+- tapOn: "Videos"
+- assertVisible: "QA_Alpha_Long"
+- assertNotVisible: "QA Song One"
+- tapOn: "All"
+- tapOn: "Clear all"
+- extendedWaitUntil:
+    visible: 'Clear all history\?'
+    timeout: 15000
+- tapOn:
+    text: "Clear all"
+    rightOf: "Cancel"
+- extendedWaitUntil:
+    visible: "Nothing played yet"
+    timeout: 15000

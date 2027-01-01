@@ -1,0 +1,25 @@
+appId: com.vibelabs.vibeplay
+name: "First run - Not now leaves a way to give access on Home"
+tags:
+  - functional
+  - onboarding
+  - system-ui
+---
+- launchApp:
+    clearState: true
+    permissions:
+      all: unset
+- extendedWaitUntil:
+    visible: "Skip"
+    timeout: 15000
+- tapOn: "Skip"
+- tapOn: "Not now"
+- extendedWaitUntil:
+    visible: "Allow access to your videos to see them here\\."
+    timeout: 15000
+- tapOn: "Allow access"
+- tapOn:
+    id: ".*permission_allow(_all)?_button"
+- extendedWaitUntil:
+    visible: "Library"
+    timeout: 15000

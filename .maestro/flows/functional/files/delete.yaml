@@ -1,0 +1,39 @@
+appId: com.vibelabs.vibeplay
+name: "Files - delete asks first, then removes the video everywhere"
+tags:
+  - functional
+  - files
+  - destructive
+  - system-ui
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- runFlow: ../../../subflows/open_playlists.yaml
+- runFlow:
+    file: ../../../subflows/create_video_playlist.yaml
+    env:
+      NAME: "Holder"
+      VIDEO: "QA_Delete_Me"
+- tapOn: "Video"
+- runFlow:
+    file: ../../../subflows/open_properties.yaml
+    env:
+      QUERY: "QA_Delete"
+      TITLE: "QA_Delete_Me"
+- tapOn: "Delete from device"
+- extendedWaitUntil:
+    visible: 'Delete from device\?'
+    timeout: 15000
+- tapOn: "Cancel"
+- assertVisible: "File properties"
+- tapOn: "Delete from device"
+- tapOn: "Delete"
+- runFlow: ../../../subflows/approve_file_edit.yaml
+- extendedWaitUntil:
+    notVisible: "File properties"
+    timeout: 15000
+- runFlow: ../../../subflows/back_to_tabs.yaml
+- runFlow: ../../../subflows/open_playlists.yaml
+- tapOn: "Holder"
+- extendedWaitUntil:
+    visible: "No videos in this playlist yet\\."
+    timeout: 15000

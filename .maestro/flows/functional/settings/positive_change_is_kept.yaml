@@ -1,0 +1,30 @@
+appId: com.vibelabs.vibeplay
+name: "Basic - a changed setting is kept after a restart"
+tags:
+  - functional
+  - regression
+  - positive
+  - settings
+  - basic
+onFlowComplete:
+  - setOrientation: PORTRAIT
+---
+- runFlow: ../../../subflows/launch_in_orientation.yaml
+- tapOn: "Settings"
+- scrollUntilVisible:
+    element: "Pause history"
+    direction: DOWN
+- tapOn: "Pause history"
+- assertVisible:
+    checked: true
+    containsDescendants:
+      - text: "Pause history"
+- runFlow: ../../../subflows/restart.yaml
+- tapOn: "Settings"
+- scrollUntilVisible:
+    element: "Pause history"
+    direction: DOWN
+- assertVisible:
+    checked: true
+    containsDescendants:
+      - text: "Pause history"

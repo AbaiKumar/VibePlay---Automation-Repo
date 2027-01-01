@@ -1,0 +1,6 @@
+appId: com.vibelabs.vibeplay
+---
+# A tap on the seek bar's center goes to half of the video.
+- tapOn:
+    text: "Playback position"
+    retryTapIfNoChange: false

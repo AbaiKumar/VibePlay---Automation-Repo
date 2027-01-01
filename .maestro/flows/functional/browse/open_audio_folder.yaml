@@ -1,0 +1,37 @@
+appId: com.vibelabs.vibeplay
+name: "Browse - an audio folder opens with its tracks and albums"
+tags:
+  - functional
+  - browse
+  - audio
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- tapOn: "Browse"
+- extendedWaitUntil:
+    visible: "Folders on this device"
+    timeout: 15000
+- tapOn:
+    text: "Audio"
+    index: 0
+- scrollUntilVisible:
+    element: "Open QA_Music"
+    direction: DOWN
+- assertNotVisible: "Open QA_Clips"
+- tapOn: "Open QA_Music"
+- extendedWaitUntil:
+    visible: "QA Song One"
+    timeout: 15000
+- assertNotVisible: "QA Podcast Episode"
+- tapOn: "Albums"
+- scrollUntilVisible:
+    element: "QA Album Red"
+    direction: DOWN
+- tapOn: "QA Album Red"
+- extendedWaitUntil:
+    visible: "QA Song Two"
+    timeout: 15000
+- tapOn: "Close"
+- back
+- extendedWaitUntil:
+    visible: "Folders on this device"
+    timeout: 15000

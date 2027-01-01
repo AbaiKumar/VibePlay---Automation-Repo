@@ -1,0 +1,15 @@
+appId: com.vibelabs.vibeplay
+name: "Player - a portrait video plays"
+tags:
+  - functional
+  - player
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- runFlow:
+    file: ../../../subflows/open_video.yaml
+    env:
+      QUERY: "QA_Delta"
+      TITLE: "QA_Delta_Portrait"
+- runFlow: ../../../subflows/pause_player.yaml
+- assertVisible: "01:30"
+- assertNotVisible: "This video can't be played"

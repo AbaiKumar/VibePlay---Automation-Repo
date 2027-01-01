@@ -1,0 +1,22 @@
+appId: com.vibelabs.vibeplay
+---
+# Android asks which app to use when several can open the file.
+- waitForAnimationToEnd:
+    timeout: 5000
+- runFlow:
+    when:
+      visible: "Open with.*|Just once"
+    commands:
+      - runFlow:
+          when:
+            notVisible: "Open with VibePlay.*"
+          commands:
+            - scrollUntilVisible:
+                element: "VibePlay.*"
+                direction: DOWN
+            - tapOn: "VibePlay.*"
+      - runFlow:
+          when:
+            visible: "(?i)Just once"
+          commands:
+            - tapOn: "(?i)Just once"

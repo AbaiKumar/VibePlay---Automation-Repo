@@ -1,0 +1,33 @@
+appId: com.vibelabs.vibeplay
+name: "First run - denied access keeps the app usable"
+tags:
+  - functional
+  - regression
+  - negative
+  - onboarding
+  - system-ui
+---
+- launchApp:
+    clearState: true
+    permissions:
+      all: unset
+- extendedWaitUntil:
+    visible: "Skip"
+    timeout: 15000
+- tapOn: "Skip"
+- tapOn: "Allow access"
+- tapOn:
+    id: ".*permission_deny.*button"
+- extendedWaitUntil:
+    visible: "Allow access to your videos to see them here\\."
+    timeout: 15000
+- assertVisible: "Allow access"
+# The rest of the app opens without access.
+- tapOn: "Settings"
+- assertVisible: "Language"
+- tapOn: "Browse"
+- extendedWaitUntil:
+    visible: "Folders on this device"
+    timeout: 15000
+- tapOn: "Video"
+- assertVisible: "Allow access"

@@ -1,0 +1,31 @@
+appId: com.vibelabs.vibeplay
+name: "Player - the end card replays or starts the next video"
+tags:
+  - functional
+  - player
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- runFlow:
+    file: ../../../subflows/open_video.yaml
+    env:
+      QUERY: "QA_Bravo"
+      TITLE: "QA_Bravo_Short"
+- extendedWaitUntil:
+    visible: "Up next"
+    timeout: 15000
+- assertVisible: "Replay"
+- tapOn: "Replay"
+- extendedWaitUntil:
+    visible: "QA_Bravo_Short"
+    timeout: 15000
+- extendedWaitUntil:
+    visible: "Up next"
+    timeout: 15000
+- tapOn:
+    text: "Play"
+    index: 0
+- extendedWaitUntil:
+    notVisible: "Up next"
+    timeout: 15000
+- runFlow: ../../../subflows/show_controls.yaml
+- assertNotVisible: "QA_Bravo_Short"

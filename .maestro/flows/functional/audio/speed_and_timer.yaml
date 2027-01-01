@@ -1,0 +1,32 @@
+appId: com.vibelabs.vibeplay
+name: "Audio - speed and sleep timer"
+tags:
+  - functional
+  - audio
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- runFlow:
+    file: ../../../subflows/open_track.yaml
+    env:
+      TITLE: "QA Song One"
+- tapOn: '1\.0×'
+- extendedWaitUntil:
+    visible: '1\.5.*'
+    timeout: 15000
+- tapOn: '1\.5.*'
+# Closes the choices if they are still open.
+- runFlow:
+    when:
+      visible: '0\.75×'
+    commands:
+      - back
+- assertVisible: '1\.5×'
+- tapOn: "Timer off"
+- tapOn: "15 min"
+- runFlow:
+    when:
+      visible: "Pauses playback after this time\\."
+    commands:
+      - back
+- assertVisible: "15 min"
+- assertNotVisible: "Timer off"

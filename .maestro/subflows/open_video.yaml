@@ -1,0 +1,11 @@
+appId: com.vibelabs.vibeplay
+---
+# From Home. QUERY is typed; TITLE is a regex for the result to play.
+- tapOn: "Search videos and folders"
+- tapOn: "Search videos, folders or playlists"
+- inputText: ${QUERY}
+- pressKey: Enter
+- tapOn: ${TITLE}
+- extendedWaitUntil:
+    notVisible: "Back to Home"
+    timeout: 10000

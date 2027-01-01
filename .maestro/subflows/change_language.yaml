@@ -1,0 +1,12 @@
+appId: com.vibelabs.vibeplay
+---
+# On Settings. FROM and TO are native language names, SETTINGS the word expected afterwards.
+- tapOn: ${FROM}
+- scrollUntilVisible:
+    element: ${TO}
+    direction: DOWN
+- tapOn: ${TO}
+- extendedWaitUntil:
+    visible: ${SETTINGS}
+    timeout: 15000
+- assertVisible: ${TO}

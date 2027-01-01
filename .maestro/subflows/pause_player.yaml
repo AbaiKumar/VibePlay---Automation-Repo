@@ -1,0 +1,16 @@
+appId: com.vibelabs.vibeplay
+---
+# Once paused, the controls stay on screen.
+- retry:
+    maxRetries: 3
+    commands:
+      - runFlow: show_controls.yaml
+      - runFlow:
+          when:
+            visible: "Pause"
+          commands:
+            - tapOn:
+                text: "Pause"
+                retryTapIfNoChange: false
+                waitToSettleTimeoutMs: 300
+      - assertVisible: "Play"

@@ -1,0 +1,38 @@
+appId: com.vibelabs.vibeplay
+name: "Player - many quick taps do not break it"
+tags:
+  - functional
+  - player
+  - stability
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- runFlow:
+    file: ../../../subflows/open_video.yaml
+    env:
+      QUERY: "QA_Alpha"
+      TITLE: "QA_Alpha_Long"
+- tapOn:
+    point: "50%,35%"
+    repeat: 12
+    delay: 90
+- runFlow: ../../../subflows/pause_player.yaml
+- tapOn:
+    text: "Change picture size"
+    repeat: 9
+    delay: 100
+- assertVisible: "Play"
+- repeat:
+    times: 4
+    commands:
+      - back
+      - runFlow: ../../../subflows/back_to_tabs.yaml
+      - tapOn: "Video"
+      - scrollUntilVisible:
+          element: "Resume QA_Alpha_Long"
+          direction: UP
+      - tapOn: "Resume QA_Alpha_Long"
+      - extendedWaitUntil:
+          notVisible: "Settings"
+          timeout: 10000
+- runFlow: ../../../subflows/pause_player.yaml
+- assertVisible: "QA_Alpha_Long"

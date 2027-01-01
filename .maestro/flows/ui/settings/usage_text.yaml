@@ -1,0 +1,13 @@
+appId: com.vibelabs.vibeplay
+name: "Settings - the usage text names only what is shared"
+tags:
+  - ui
+  - settings
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- tapOn: "Settings"
+- scrollUntilVisible:
+    element: "Screens you open.*"
+    direction: DOWN
+- assertVisible: "Screens you open, buttons you tap and crashes\\."
+- assertNotVisible: ".*Never file names.*"

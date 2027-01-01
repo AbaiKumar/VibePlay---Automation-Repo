@@ -1,0 +1,30 @@
+appId: com.vibelabs.vibeplay
+---
+# From Home. Plays the 15-second video TITLE to its end, without needing the player's controls.
+- tapOn: "Search videos and folders"
+- tapOn: "Search videos, folders or playlists"
+# Without "QA_", so that only the result itself has the whole title.
+- inputText: ${TITLE.substring(3)}
+- pressKey: Enter
+- scrollUntilVisible:
+    element: ${TITLE}
+    direction: DOWN
+- tapOn:
+    text: ${TITLE}
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 300
+# Sound alone also reaches the end, so a picture or sound that cannot be decoded fails here.
+# The app shows that message for under two seconds.
+- runFlow:
+    when:
+      visible: "This (device|video) can't.*"
+    commands:
+      - assertTrue:
+          condition: ${false}
+          label: "The app says it cannot play ${TITLE}"
+- takeScreenshot: ${TITLE}
+# The card comes only when the whole video has played.
+- extendedWaitUntil:
+    visible: "Up next"
+    timeout: 45000
+- assertVisible: "Replay"

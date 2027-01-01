@@ -1,0 +1,25 @@
+appId: com.vibelabs.vibeplay
+name: "Files - properties show the right facts"
+tags:
+  - functional
+  - regression
+  - positive
+  - files
+  - smoke
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- runFlow:
+    file: ../../../subflows/open_properties.yaml
+    env:
+      QUERY: "QA_Charlie"
+      TITLE: "QA_Charlie_Silent_HD"
+- scrollUntilVisible:
+    element: "00:01:00"
+    direction: DOWN
+- scrollUntilVisible:
+    element: "1280 × 720.*"
+    direction: DOWN
+- scrollUntilVisible:
+    element: "Location"
+    direction: DOWN
+- assertVisible: ".*QA_Videos.*"

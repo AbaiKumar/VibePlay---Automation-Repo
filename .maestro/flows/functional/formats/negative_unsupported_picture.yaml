@@ -1,0 +1,28 @@
+appId: com.vibelabs.vibeplay
+name: "Formats - the app says so when the picture cannot be decoded"
+tags:
+  - functional
+  - regression
+  - negative
+  - basic
+  - formats
+onFlowComplete:
+  - setOrientation: PORTRAIT
+---
+- runFlow: ../../../subflows/launch_in_orientation.yaml
+# The file says its picture is Theora, which Android has no decoder for; only that label is real.
+# The message shows for under two seconds.
+- tapOn: "Search videos and folders"
+- tapOn: "Search videos, folders or playlists"
+- inputText: "Format_MKV_THEORA"
+- pressKey: Enter
+- scrollUntilVisible:
+    element: "QA_Format_MKV_THEORA"
+    direction: DOWN
+- tapOn:
+    text: "QA_Format_MKV_THEORA"
+    retryTapIfNoChange: false
+    waitToSettleTimeoutMs: 300
+- extendedWaitUntil:
+    visible: "This device can't show this video's picture format"
+    timeout: 15000

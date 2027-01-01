@@ -1,0 +1,28 @@
+appId: com.vibelabs.vibeplay
+name: "Basic - play, pause and change track"
+tags:
+  - functional
+  - regression
+  - positive
+  - audio
+  - basic
+onFlowComplete:
+  - setOrientation: PORTRAIT
+---
+- runFlow: ../../../subflows/launch_in_orientation.yaml
+- runFlow:
+    file: ../../../subflows/open_track.yaml
+    env:
+      TITLE: "QA Song One"
+- tapOn: "Pause"
+- extendedWaitUntil:
+    visible: "Play"
+    timeout: 15000
+- tapOn: "Play"
+- extendedWaitUntil:
+    visible: "Pause"
+    timeout: 15000
+- tapOn: "Next track"
+- extendedWaitUntil:
+    notVisible: "QA Song One"
+    timeout: 15000

@@ -1,0 +1,37 @@
+appId: com.vibelabs.vibeplay
+name: "Player - next and previous change the video"
+tags:
+  - functional
+  - player
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- runFlow: ../../../subflows/open_playlists.yaml
+- runFlow:
+    file: ../../../subflows/create_video_playlist.yaml
+    env:
+      NAME: "Pair"
+      VIDEO: "QA_Charlie_Silent_HD"
+- tapOn: "Video"
+- runFlow:
+    file: ../../../subflows/open_properties.yaml
+    env:
+      QUERY: "QA_Delta"
+      TITLE: "QA_Delta_Portrait"
+- tapOn: "Add to playlist"
+- tapOn: "Pair"
+- runFlow: ../../../subflows/back_to_tabs.yaml
+- runFlow: ../../../subflows/open_playlists.yaml
+- tapOn: "Pair"
+- tapOn: "QA_Charlie_Silent_HD"
+- runFlow: ../../../subflows/pause_player.yaml
+- assertVisible: "QA_Charlie_Silent_HD"
+- tapOn: "Next video"
+- extendedWaitUntil:
+    visible: "QA_Delta_Portrait"
+    timeout: 15000
+- runFlow: ../../../subflows/pause_player.yaml
+- tapOn: "Previous video"
+- runFlow: ../../../subflows/show_controls.yaml
+- extendedWaitUntil:
+    visible: "QA_Charlie_Silent_HD"
+    timeout: 15000

@@ -1,0 +1,25 @@
+appId: com.vibelabs.vibeplay
+name: "Player - a damaged file shows an error and can be left"
+tags:
+  - functional
+  - regression
+  - negative
+  - player
+---
+# Skipped on phones whose media library does not list the damaged file.
+- runFlow: ../../../subflows/launch_ready.yaml
+- tapOn: "Search videos and folders"
+- tapOn: "Search videos, folders or playlists"
+- inputText: "QA_Corrupt"
+- pressKey: Enter
+- runFlow:
+    when:
+      visible: "QA_Corrupt"
+    commands:
+      - tapOn: "QA_Corrupt"
+      - extendedWaitUntil:
+          visible: "This video can't be played"
+          timeout: 15000
+      - assertNotVisible: "Play"
+- runFlow: ../../../subflows/back_to_tabs.yaml
+- assertVisible: "Library"

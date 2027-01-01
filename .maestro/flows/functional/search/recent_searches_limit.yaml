@@ -1,0 +1,21 @@
+appId: com.vibelabs.vibeplay
+name: "Search - only the last six searches are kept"
+tags:
+  - functional
+  - search
+---
+- runFlow: ../../../subflows/launch_ready.yaml
+- tapOn: "Search videos and folders"
+- evalScript: '${output.n = 0}'
+- repeat:
+    times: 7
+    commands:
+      - evalScript: '${output.n = output.n + 1}'
+      - tapOn: "Search videos, folders or playlists"
+      - inputText: 'term${output.n}'
+      - pressKey: Enter
+      - tapOn: "Clear search"
+- hideKeyboard
+- assertVisible: "Remove term7 search"
+- assertVisible: "Remove term2 search"
+- assertNotVisible: "Remove term1 search"
